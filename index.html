@@ -694,8 +694,8 @@ const LOGO_PRIMARY='data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My
 function logoHTML(cls,size,variant){return `<img class="${cls||''}" src="${variant==='rev'?LOGO_HREV:LOGO_PRIMARY}" alt="شعار جمعية مدكر">`}
 
 /* ---------- data (Supabase) ---------- */
-const SB_URL='https://dqmkorbbpxdkebdpltuf.supabase.co',SB_KEY='sb_publishable_3NC36rM9VQIVEHNzD4R1_A__PptiwSh',DOMAIN='@madkar.local';
-const sb=window.supabase.createClient(SB_URL,SB_KEY);
+const SB_URL='https://epojbfudszfwihotbfty.supabase.co',SB_KEY='sb_publishable_Ihe8uZhakjjM88uzc-vMWg_Dsi_iBZ3',DOMAIN='@madkar.local';
+const sb=window.supabase.createClient(SB_URL,SB_KEY,{db:{schema:'majamie'}});
 const emptyState=()=>({settings:{org:'الجمعية الخيرية لتحفيظ القرآن الكريم بعنيزة (مدكر)',dept:'قسم الخدمات التربوية',target:18},departments:[],users:[],complexes:[],terms:[],plans:[],programs:[],evidence:[],events:[],visits:[],meetings:[],requests:[],wisam:{asOf:'',source:'',kpi:{},rows:[]}});
 let S=emptyState(),session=null;
 const me=()=>session&&S.users.find(u=>u.id===session.uid);

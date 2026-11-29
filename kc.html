@@ -6661,7 +6661,7 @@ function rangeText(c){const r=rangeOf(c);return BR[c.branch].juz===30?"القر�
 function ayahLink(s,a){return `https://quran.com/${s}/${a}`;}
 
 /* ---------- state & data (Supabase) ---------- */
-const SB_URL="https://dqmkorbbpxdkebdpltuf.supabase.co", SB_KEY="sb_publishable_3NC36rM9VQIVEHNzD4R1_A__PptiwSh";
+const SB_URL="https://epojbfudszfwihotbfty.supabase.co", SB_KEY="sb_publishable_Ihe8uZhakjjM88uzc-vMWg_Dsi_iBZ3";
 const EMAIL_DOMAIN="madkar.local";const TB=t=>t==="profiles"?"profiles":"kc_"+t;let CXS=[];
 const S={committees:{},contestants:{},scores:{},bank:{},profiles:{},ready:{c:false,m:false,s:false,b:false}};
 let sb=null,me=null,profile=null,isOwner=false,gate="login";
@@ -7008,7 +7008,7 @@ async function loadAll(){
       if(p.eventType==="DELETE"){if(p.old&&p.old.id)delete S[t][p.old.id];}else S[t][p.new.id]=fromRow(p.new);
       if(t==="profiles"&&me&&p.new&&p.new.id===me.id)profile=fromRow(p.new);
       render();};
-  channel=sb.channel("kc-live");["kc_committees","kc_contestants","kc_scores","kc_bank"].forEach(tb=>channel.on("postgres_changes",{event:"*",schema:"public",table:tb},onCh));
+  channel=sb.channel("kc-live");["kc_committees","kc_contestants","kc_scores","kc_bank"].forEach(tb=>channel.on("postgres_changes",{event:"*",schema:"majamie",table:tb},onCh));
   channel.subscribe(st=>{if(st==="CHANNEL_ERROR"||st==="TIMED_OUT")setStatus("انقطع التحديث المباشر. أعد تحميل الصفحة إن لم تظهر التغييرات.",true);});
 }
 async function afterLogin(u){me=u;
@@ -7025,7 +7025,7 @@ async function afterLogin(u){me=u;
 async function boot(){
   $("navAdmin").hidden=true;$("navResults").hidden=true;
   if(SB_URL.indexOf("__")===0||!window.supabase){gate="login";route();setStatus(window.supabase?"لم تُضبط بيانات Supabase بعد: ضع رابط المشروع والمفتاح في أعلى ملف index.html.":"تعذّر تحميل مكتبة Supabase. تحقق من الإنترنت.",true);return;}
-  sb=window.supabase.createClient(SB_URL,SB_KEY);
+  sb=window.supabase.createClient(SB_URL,SB_KEY,{db:{schema:'majamie'}});
   const {data:{session}}=await sb.auth.getSession();
   if(session)await afterLogin(session.user);else{location.replace("./");return;gate="login";setStatus("");route();}
 }
