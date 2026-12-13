@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>الخطة التشغيلية 2027 · منصة إدارة المجمعات والحلق</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@300;400;500;700&display=swap">
+<style>
+/* VOICE work tool, calm and formal (هوية مدكر)
+   IDEA المحطات: يختار محطة بعد محطة حتى تكتمل صفحة الهدف
+   PICTURE the choices themselves, large cards in one column
+   COLOUR navy #14141f, gold #b2845d, beige #f7f5f0 only, square corners, no shadow
+   TYPE Readex Pro (بديل 29LT Bukra)
+   LAYOUT navy band with title and progress, one calm column, sticky next bar */
+:root{color-scheme:light dark;--navy:#14141f;--gold:#b2845d;--beige:#f7f5f0;--bg:light-dark(#f7f5f0,#14141f);--ink:light-dark(#14141f,#f7f5f0);--mute:light-dark(#43434c,#d0d0d2);--line:light-dark(#d0d0d2,#43434c);--soft:light-dark(#f0e6df,#2b2830);--pane:light-dark(#fdfcfa,#1d1d29);--goldtx:light-dark(#7d5937,#d1b59e)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:300 16px/1.75 "29LT Bukra","Readex Pro",Tahoma,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0}
+h1,h2,h3,b{font-weight:700;text-wrap:balance}
+button,select,input,textarea{font:inherit;color:inherit;border-radius:0}
+button{cursor:pointer;background:none;border:0;text-align:start}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.w{max-width:860px;margin-inline:auto;padding-inline:max(16px,3vw)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{background:var(--navy);color:var(--beige);border-bottom:4px solid var(--gold)}
+.top .w{padding-block:18px}
+.tr{display:flex;align-items:center;gap:12px}
+.tr img{width:50px;height:49px;flex:none}
+.tr h1{font-size:clamp(22px,5vw,32px);line-height:1.25}
+.tr p{font-size:13px;color:#d0d0d2}
+.tabs{display:flex;gap:4px;margin-top:14px}
+.tabs button{min-height:44px;padding:6px 18px;border:1px solid #43434c;font-weight:400}
+.tabs button[aria-current=true]{background:var(--gold);border-color:var(--gold);color:var(--navy);font-weight:700}
+.st{margin-inline-start:auto;align-self:center;font-size:13px;color:#d1b59e}
+</style>
+<header class="top"><div class="w">
+  <div class="tr"><img src="op-logo.svg" alt="مدكر"><div><h1>الخطة التشغيلية 2027</h1><p>إدارة المجمعات والحلق، «جمعية مدكر» · <a href="index.html" style="color:var(--gold)">العودة إلى المنصة</a></p></div></div>
+  <nav class="tabs"><button id="t-goals" data-a="home">الأهداف</button><button id="t-sum" data-a="sum">الملخص</button><button id="t-prog" data-a="prog">ممكنات 2026</button><span class="st" id="st" role="status">جارٍ التحميل</span></nav>
+</div></header>
+<style>
+main{padding-block:24px 110px}
+.lead{color:var(--mute);margin-bottom:18px}
+.area{font-size:15px;color:var(--goldtx);margin:22px 0 8px;font-weight:700}
+.goal{display:block;width:100%;background:var(--pane);border:1px solid var(--line);padding:14px 16px;margin-bottom:8px}
+.goal:hover{border-color:var(--gold)}
+.goal .h{display:flex;gap:10px;align-items:baseline;font-weight:700;font-size:18px;line-height:1.5}
+.goal .n{color:var(--goldtx);flex:none}
+.goal p{color:var(--mute);font-size:15px}
+.seg{display:flex;gap:4px;margin-top:10px;align-items:center;font-size:13px;color:var(--mute)}
+.seg i{height:6px;flex:1;background:var(--line)}
+.seg i.on{background:var(--gold)}
+.seg span{flex:none;margin-inline-start:8px;min-width:84px;text-align:end}
+.back{min-height:44px;color:var(--goldtx);font-weight:400}
+.gh{border-bottom:1px solid var(--ink);padding-bottom:14px;margin-bottom:18px}
+.gh h2{font-size:clamp(24px,6vw,34px);line-height:1.35}
+.steps{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;margin:14px 0 22px}
+.steps button{min-height:52px;padding:6px 4px;text-align:center;font-size:13px;line-height:1.35;border-bottom:6px solid var(--line);color:var(--mute)}
+.steps button.done{border-color:#d1b59e}
+.steps button[aria-current=step]{border-color:var(--gold);color:var(--ink);font-weight:700}
+.steps button:disabled{opacity:.55;cursor:default}
+.cyc{display:flex;gap:4px;margin-bottom:18px;flex-wrap:wrap}
+.cyc button{flex:1 1 90px;min-height:48px;border:1px solid var(--line);text-align:center;font-size:14px;line-height:1.3;padding:5px}
+.cyc button[aria-pressed=true]{background:var(--navy);color:var(--beige);border-color:var(--gold)}
+.cyc small{display:block;font-size:13px;opacity:.85}
+.q{font-size:20px;font-weight:700;line-height:1.5}
+.hint{color:var(--mute);font-size:15px;margin:2px 0 14px}
+.ctx{border:1px solid var(--line);padding:10px 14px;margin-bottom:16px;font-size:15px;color:var(--mute)}
+.ctx b{color:var(--ink)}
+.op{display:grid;grid-template-columns:44px minmax(0,1fr);border:1px solid var(--line);background:var(--pane);margin-bottom:8px}
+.op.sel{border:2px solid var(--gold);background:var(--soft)}
+.pick{display:grid;place-items:start center;padding-top:17px}
+.pick::before{content:"";width:22px;height:22px;border:2px solid var(--mute);background:var(--bg)}
+.pick.r::before{border-radius:50%}
+.sel>.pick::before{background:var(--gold);border-color:var(--gold);box-shadow:inset 0 0 0 4px var(--bg)}
+.bd{padding:12px 0 12px 14px}
+.bd .tx{display:block;width:100%;font-weight:500;line-height:1.65}
+.bd .dx{display:block;color:var(--mute);font-size:15px}
+.tag{display:inline-block;font-size:13px;background:var(--navy);color:var(--beige);padding:0 8px;margin-bottom:4px}
+textarea,input,select{width:100%;background:var(--pane);border:1px solid var(--line);padding:9px 10px;font-size:16px;line-height:1.6}
+textarea{resize:none;overflow:hidden;display:block;field-sizing:content}
+textarea.big{font-weight:500}
+.f{display:block;font-size:13px;color:var(--mute);margin-top:8px}
+.f>*{color:var(--ink);margin-top:2px}
+.g2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 10px}
+.btn{min-height:44px;padding:8px 16px;border:1px solid var(--ink);font-weight:500;text-align:center}
+.btn.p{background:var(--gold);border-color:var(--gold);color:var(--navy);font-weight:700}
+.btn:disabled{opacity:.5;cursor:default}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.lnk{min-height:44px;color:var(--goldtx);font-size:14px;padding:4px 0;font-weight:500}
+.note{border:1px solid var(--gold);background:var(--soft);padding:12px 14px;margin-bottom:14px;font-size:15px}
+.wait{border:1px dashed var(--gold);padding:14px;margin-bottom:8px;display:flex;gap:12px;align-items:center;font-size:15px}
+.wait i{width:14px;height:14px;background:var(--gold);transform:rotate(45deg);animation:sp 1.2s infinite alternate;flex:none}
+@keyframes sp{to{transform:rotate(225deg) scale(.6)}}
+.rg{border-top:1px solid var(--ink);padding-top:12px;margin-top:22px}
+.rg h3{font-size:17px;line-height:1.6;margin-bottom:8px}
+.bar{position:fixed;inset:auto 0 0;background:var(--navy);color:var(--beige);border-top:3px solid var(--gold);z-index:5;padding-bottom:env(safe-area-inset-bottom)}
+.bar .w{display:flex;gap:10px;align-items:center;padding-block:9px}
+.bar span{flex:1;font-size:13px;line-height:1.45}
+.bar .btn{border-color:#727279}
+.bar .btn.p{border-color:var(--gold)}
+.chk{list-style:none;margin:8px 0 0;padding:0;font-size:15px}
+.chk button{min-height:40px;text-decoration:underline;text-underline-offset:4px}
+.res{border:1px solid var(--line);background:var(--pane);margin-top:14px}
+.res>.in{padding:12px 14px}
+.res .num{font-weight:700;color:var(--goldtx)}
+details.m{border-top:1px solid var(--line)}
+details.m summary{cursor:pointer;padding:11px 14px;font-size:15px;line-height:1.6}
+details.m summary b{font-weight:700}
+details.m .in{padding:0 14px 14px}
+.kp{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));border:1px solid var(--line);margin-bottom:20px}
+.kp div{padding:12px 14px;border-inline-end:1px solid var(--line)}
+.kp b{display:block;font-size:26px;line-height:1.3;white-space:nowrap}
+.kp span{font-size:13px;color:var(--mute)}
+.ow{display:grid;grid-template-columns:130px minmax(0,1fr) 28px;gap:10px;align-items:center;padding:5px 0;font-size:15px}
+.ow i{height:14px;background:var(--gold);display:block}
+.toast{position:fixed;inset:auto 16px 84px;max-width:560px;margin:auto;background:var(--navy);color:var(--beige);border:1px solid var(--gold);padding:8px 14px;display:flex;gap:12px;align-items:center;z-index:9;font-size:15px}
+.toast button{margin-inline-start:auto;color:#d1b59e;font-weight:700;min-height:44px;flex:none}
+.hol{display:flex;flex-wrap:wrap;gap:2px 18px;font-size:14px;color:var(--mute);margin:-8px 0 18px}
+.cl{display:block;color:var(--goldtx);font-weight:500}
+.yr{position:relative;height:104px;margin:10px 0 6px}
+.yr>*{position:absolute}
+.yc{top:0;height:34px;border:1px solid var(--bg);background:var(--navy);color:#f7f5f0;outline:1px solid var(--line);font-size:13px;text-align:center;line-height:32px;overflow:hidden;white-space:nowrap}
+.yr i{top:38px;height:32px;background:var(--gold)}
+.yr em{top:76px;font-style:normal;font-size:13px;color:var(--mute);border-inline-start:1px solid var(--line);padding-inline-start:4px}
+.hl{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px}
+.hl div{border:1px solid var(--line);background:var(--pane);padding:10px 12px;line-height:1.6}
+.hl b,.hl span{display:block}.hl small{font-size:13px;color:var(--mute)}
+@media(max-width:620px){.yr em.x{display:none}}
+.rm{border:1px solid var(--line);margin-top:22px;font-size:15px}
+.rm summary{cursor:pointer;padding:11px 14px;font-weight:500;min-height:44px}
+.rm ul{list-style:none;margin:0;padding:0 14px 8px}
+.rm li{border-top:1px solid var(--line);padding:9px 0;color:var(--mute);line-height:1.65}
+.rm li b{color:var(--ink);text-decoration:line-through;text-decoration-color:var(--gold);font-weight:500}
+.xk{font-size:13px;color:var(--goldtx)}
+[hidden]{display:none!important}
+@media(max-width:560px){.ow2{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:420px){.steps button{font-size:13px}.ow{grid-template-columns:112px minmax(0,1fr) 24px}}
+</style>
+<main class="w" id="app"><p class="lead">جارٍ تحميل خطتكم.</p></main>
+<div class="bar" id="bar" hidden><div class="w"><button class="btn" data-a="prev" id="b-prev">السابق</button><span id="b-msg"></span><button class="btn p" data-a="next" id="b-next">التالي</button></div></div>
+<div class="toast" id="toast" role="status" hidden><span></span><button data-a="undo">تراجع</button></div>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="op-data.js"></script>
+<style>.pg{border:1px solid var(--line,#d9d6cf);background:#fcfbf8;padding:14px 16px;margin:8px 0}.pg h3{margin:0 0 4px;font-size:17px}.pg .dx{font-size:13px;opacity:.8}.pg .act{margin-top:8px}.ro-note{background:#fff7e6;border:1px solid #e6c88a;padding:10px 14px;margin:12px 0}</style>
+<script>
+{
+const $=s=>document.querySelector(s),app=$('#app');
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const uid=()=>'x'+Math.random().toString(36).slice(2,9),cl=o=>JSON.parse(JSON.stringify(o)),nf=n=>Number(n).toLocaleString('en-US');
+const TEAM=[['محمد العثيمين','مدير إدارة المجمعات والحلق'],['محمد حسن','سكرتير مدير المجمعات والحلق'],['محمد الغشام','رئيس قسم الخدمات التربوية'],['عبدالرحمن العنقري','رئيس قسم الإشراف التعليمي'],['طارق الطريف','رئيس قسم المتابعة الإدارية'],['سلمان العيد','رئيس قسم التعليم الإلكتروني'],['عبدالله أباالخيل','مشرف تعليم إلكتروني'],['عبدالله الموسى','مشرف مشروع معين'],['عبدالعزيز العنقري','مشرف إداري'],['ريان العويد','رائد خدمات']];
+const FR=['كل أسبوع','كل أسبوعين','كل شهر'],TY=['مشروع','نشاط','إجراء'];
+const CY={1:{n:'الدورة الأولى',p:'يناير – أبريل',s:'2027-01-01',e:'2027-04-30',due:'15 ديسمبر 2026',k:'إجازة منتصف العام 8–16 يناير، بداية الفصل الثاني 17 يناير، رمضان من نحو 8 فبراير، إجازة عيد الفطر 26 فبراير – 13 مارس'},2:{n:'الدورة الثانية',p:'مايو – أغسطس',s:'2027-05-01',e:'2027-08-31',due:'17 أبريل 2027',k:'إجازة عيد الأضحى 7–22 مايو، نهاية العام الدراسي الخميس 24 يونيو، الإجازة الصيفية 25 يونيو – 21 أغسطس، وعودة الطلاب الأحد 22 أغسطس'},3:{n:'الدورة الثالثة',p:'سبتمبر – ديسمبر',s:'2027-09-01',e:'2027-12-31',due:'18 أغسطس 2027',k:'الفصل الدراسي الأول من العام الدراسي الجديد'}};
+const HO=[{n:'إجازة منتصف العام',s:'2027-01-08',e:'2027-01-16',h:'30 رجب – 8 شعبان 1448'},{n:'إجازة عيد الفطر',s:'2027-02-26',e:'2027-03-13',h:'19 رمضان – 5 شوال 1448'},{n:'إجازة عيد الأضحى',s:'2027-05-07',e:'2027-05-22',h:'1 – 16 ذو الحجة 1448'},{n:'الإجازة الصيفية',s:'2027-06-25',e:'2027-08-21',h:'20 محرم – 19 ربيع الأول 1449'}];
+const REM=[
+{g:'1.2',k:'برنامج من 2026',n:'بناء الشخصية المتكاملة',w:'لا يتناسب مع تخصص الجمعية: برنامج مهارات عامة (عقلية واجتماعية وتقنية وصحية)، لا يخدم الحفظ أو التلاوة أو التجويد.'},
+{g:'',k:'برنامج من 2026',n:'حفل المعايدة',w:'حُذف بطلبكم. وهو لقاء للعاملين، لا يخدم هدفًا من الأهداف المسندة إلى الإدارة.'},
+{g:'1.2',k:'مقترح هدف سنوي',n:'أن يتخلّق طلاب الحلقات بقيم قرآنية محددة يعرفونها ويطبقونها',w:'قيم عامة غير مرتبطة بالحفظ. حلّ محله مقترح عن قيم الآيات التي يحفظونها.'},
+{g:'1.2',k:'مقترح هدف سنوي',n:'أن تربّي الحلقة على القيم كما تعلّم الحفظ',w:'أقرب إلى برنامج تربوي مستقل. حلّ محله مقترح عن آداب التلاوة وحمل القرآن.'},
+{g:'1.2',k:'مقترح هدف سنوي',n:'أن يفهم الطلاب معاني ما يحفظون ويربطوها بسلوكهم اليومي',w:'كان تركيزه على السلوك. حلّ محله مقترح عن فهم المحفوظ وتدبره في التلاوة.'},
+{g:'1.2',k:'مقترح هدف سنوي',n:'أن تلمس الأسرة والمدرسة أثر القرآن في أخلاق طلابنا',w:'يقيس السلوك العام في المدرسة. حلّ محله مقترح عن أثر الحفظ والتلاوة كما تلمسه الأسرة.'},
+{g:'3.2',k:'مقترح هدف سنوي',n:'أن يتعلم الطلاب معاني القرآن عبر منتجات ممتعة ومؤثرة',w:'لا يستهدف الحفظ أو التلاوة مباشرة. حلّ محله مقترح عن إتقان التلاوة والتجويد.'}];
+const remL=L=>L.map(x=>`<li><b>${esc(x.n)}</b> <span class="xk">${esc(x.k)}${x.gl?`، الهدف ${x.gl}`:''}</span><br>${esc(x.w)}</li>`).join('');
+const remBox=(L,o)=>L.length?`<details class="rm"${o?' open':''}><summary>تم حذفها أو استبدالها، وسبب ذلك (${L.length})</summary><ul>${remL(L)}</ul></details>`:'';
+const aiX=id=>Object.values(S[id].c).flatMap(c=>c.x||[]).filter((x,i,a)=>a.findIndex(y=>y.n===x.n)===i);
+const remOf=(id,k)=>[...REM.filter(x=>x.g===id&&(!k||x.k===k)),...(k==='مقترح هدف سنوي'?[]:aiX(id))];
+const remAll=()=>[...REM.map(x=>({...x,gl:x.g})),...GOALS.flatMap(g=>aiX(g.id).map(x=>({...x,gl:g.id})))];
+const MN=['يناير','فبراير','مارس','أبريل','مايو','يونيو','يوليو','أغسطس','سبتمبر','أكتوبر','نوفمبر','ديسمبر'];
+const dy=v=>(Date.UTC(+v.slice(0,4),+v.slice(5,7)-1,+v.slice(8))-Date.UTC(2027,0,1))/864e5;
+const dm=v=>+v.slice(8)+' '+MN[+v.slice(5,7)-1],span=h=>h.s.slice(5,7)===h.e.slice(5,7)?`${+h.s.slice(8)} – ${dm(h.e)}`:`${dm(h.s)} – ${dm(h.e)}`;
+const inH=v=>v&&HO.find(h=>v>=h.s&&v<=h.e);
+const clash=m=>{const a=inH(m.s),b=inH(m.e);return a&&a===b?`للعلم: تقع في ${a.n}`:a?`للعلم: تبدأ في ${a.n}`:b?`للعلم: تنتهي في ${b.n}`:''};
+const SN=['الهدف السنوي','هدف الدورة','النتائج','الوسائل','الخطة'];
+const GB=Object.fromEntries(GOALS.map(g=>[g.id,g]));
+const fresh=id=>({a:{o:GB[id].an.map((x,i)=>({id:'a'+i,t:x.t,d:x.d})),s:''},c:Object.fromEntries([1,2,3].map(k=>[k,{g:{b:'',o:[],s:''},r:{b:'',o:[]},m:[]}]))});
+const S={};GOALS.forEach(g=>S[g.id]=fresh(g.id));
+let V={p:'home',g:'',k:1,st:1},db=null,sample=null,live=false,busy=null,err='',undo=null,tt;
+const dirty=new Set(),timers={},chain={};
+const G=()=>S[V.g],C=()=>G().c[V.k],find=(o,id)=>o.find(x=>x.id===id);
+const ann=id=>{const s=S[id||V.g];return find(s.a.o,s.a.s)},cg=(id,k)=>{const c=S[id||V.g].c[k||V.k];return find(c.g.o,c.g.s)};
+const rs=(id,k)=>S[id||V.g].c[k||V.k].r.o.filter(r=>r.on),ms=(r,id,k)=>S[id||V.g].c[k||V.k].m.filter(m=>m.on&&m.r===r);
+/* الحفظ */
+const st=t=>$('#st').textContent=t;
+function save(id=V.g){dirty.add(id);clearTimeout(timers[id]);st('يُحفظ');timers[id]=setTimeout(()=>push(id),700)}
+function push(id){
+  if(RO){dirty.delete(id);st('للاطلاع فقط');return}
+  if(!live)return;
+  chain[id]=(chain[id]||Promise.resolve()).then(async()=>{const body=cl(S[id]);dirty.delete(id);
+    const {error}=await sb.from('op_goals').upsert({id,data:body,updated_at:new Date().toISOString(),updated_by:UID});
+    if(error){dirty.add(id);st('تعذّر الحفظ، أعد المحاولة بتعديل بسيط')}else if(!dirty.size)st('محفوظ')})
+}
+function take(id,d){if(!GB[id]||!d||!d.a||!d.c||dirty.has(id))return false;const n=cl(d),same=JSON.stringify(n)===JSON.stringify(S[id]);S[id]=n;return !same}
+let sb=null,RO=true,UID=null;
+async function boot(){
+  draw();
+  try{sb=supabase.createClient('https://epojbfudszfwihotbfty.supabase.co','sb_publishable_Ihe8uZhakjjM88uzc-vMWg_Dsi_iBZ3',{db:{schema:'majamie'}});
+    const {data:ss}=await sb.auth.getSession();if(!ss.session){location.replace('index.html');return}
+    UID=ss.session.user.id;
+    const {data:pf}=await sb.from('profiles').select('role,perms').eq('id',UID).maybeSingle();
+    if(!pf||!['admin','dept'].includes(pf.role)){location.replace('index.html');return}
+    RO=!(pf.role==='admin'||pf.perms?.oplan===true);
+    const {data:rows,error}=await sb.from('op_goals').select('id,data');if(error)throw error;
+    rows.forEach(x=>take(x.id,x.data));live=true;st(RO?'للاطلاع فقط':'محفوظ');
+    if(V.p==='goal'){V.p='';route(true)}else draw();
+    sb.channel('op_goals').on('postgres_changes',{event:'*',schema:'majamie',table:'op_goals'},p=>{const x=p.new;if(x&&take(x.id,x.data)&&!busy&&!/TEXTAREA|INPUT|SELECT/.test(document.activeElement?.tagName||''))draw()}).subscribe();
+  }catch(e){st('تعذّر الوصول إلى البيانات المحفوظة')}
+}
+/* الجاهزية حسب شروط منهاج */
+function checks(id=V.g,k=V.k){
+  const L=[],a=ann(id),g=cg(id,k),R=rs(id,k);
+  if(!a)return[['اختر الهدف السنوي',1]];
+  if(!a.t.trim()||!a.d.trim())L.push(['أكمل الهدف السنوي ووصفه',1]);
+  if(!g){L.push(['اختر هدف الدورة',2]);return L}
+  if(!g.t.trim()||!g.d.trim())L.push(['أكمل هدف الدورة ووصفه',2]);
+  if(R.length<3)L.push([`اختر 3 نتائج على الأقل (المختار ${R.length})`,3]);
+  if(R.length>5)L.push([`النتائج ${R.length}، والحد الأعلى 5`,3]);
+  R.forEach((r,i)=>{const M=ms(r.id,id,k),n='النتيجة '+(i+1);
+    if(!r.w)L.push([n+' بلا صاحب',5]);
+    if(!M.length)L.push([n+' بلا وسيلة تنفيذ',4]);
+    M.forEach(m=>{if(!m.d||m.c===null||m.c===''||!m.p)L.push([`وسيلة «${m.n}» ينقصها ${[!m.d&&'الوصف',(m.c===null||m.c==='')&&'التكلفة',!m.p&&'مؤشر التحقق'].filter(Boolean).join(' و')}`,5]);
+      if(m.s&&m.e&&(m.s<CY[k].s||m.e>CY[k].e||m.s>m.e))L.push([`تاريخ وسيلة «${m.n}» خارج حدود الدورة`,5])})});
+  return L}
+const stage=(id,k)=>!ann(id)?0:!cg(id,k)?1:rs(id,k).length<3?2:rs(id,k).some(r=>!ms(r.id,id,k).length)?3:checks(id,k).length?4:5;
+const blanks=(id,k)=>rs(id,k).filter(r=>/\[\s*\]/.test(r.t)).length;
+const cost=(id,k)=>rs(id,k).flatMap(r=>ms(r.id,id,k)).reduce((s,m)=>s+(Number(m.c)||0),0);
+/* المقترحات */
+const SCOPE=`قيد ملزم لا استثناء فيه: تخصص الجمعية القرآن الكريم وحده: حفظًا وتلاوةً وتجويدًا. لا تقترح أي برنامج تربوي أو اجتماعي أو ترفيهي أو مهاري أو تقني عام لا يخدم ذلك. كل مقترح يجب أن يخدم بوضوح حفظ القرآن أو مراجعته أو تلاوته أو تجويده، أو تعليمه ومعلميه وحلقاته، أو الوصول إلى طلابه وبقاءهم فيها. وإن تعلق الهدف بالقيم فاربطها بالآيات التي يحفظها الطلاب ويتلونها، لا ببرنامج قيمي مستقل. راجع كل عنصر قبل كتابته، واستبعد ما لا يحقق هذا القيد.`;
+const SYS=()=>{const g=GB[V.g],a=ann(),c=CY[V.k];return `أنت خبير تخطيط تساعد إدارة المجمعات والحلق في جمعية لتحفيظ القرآن الكريم بعنيزة (18 مجمعًا) على كتابة خطتها التشغيلية 2027 بمنهجية OKR. اكتب بعربية فصيحة بسيطة ومختصرة.
+الهدف التفصيلي: ${g.t}
+الهدف السنوي المختار: ${a.t}
+وصفه: ${a.d}
+الدورة: ${c.n} من ${c.s} إلى ${c.e}. مواعيد للعلم: ${c.k}. عمل الإدارة وبرامجها مستمر طوال السنة ولا يتوقف في الإجازات؛ فالإجازات تنبيه فقط يُراعى أثره في حضور الطلاب وسفر الأسر، ولا تمنع تنفيذ برنامج فيها.
+${SCOPE}
+ابنِ على الهدف السنوي المختار تحديدًا ومعناه، لا على الهدف التفصيلي العام.
+`},OUT=f=>`\nأخرج ${f}، كل عنصر كائن JSON في سطر مستقل، بلا أي نص آخر ولا أقواس مصفوفة ولا علامات كود.`;
+async function ask(prompt,onItem,label){
+  if(!sample){err='المقترحات الإضافية غير متاحة في المنصة. اختر من المقترحات الجاهزة أو برامج 2026، أو اكتب بنفسك.';draw();return}
+  const ctl=new AbortController(),at={g:V.g,k:V.k};busy={label,n:0,ctl,at};err='';draw();let seen=0;
+  const eat=(t,end)=>{const L=t.split('\n');if(!end)L.pop();for(let i=seen;i<L.length;i++){const s=L[i].trim().replace(/,$/,'');if(s[0]==='{'){try{onItem(JSON.parse(s));busy.n++}catch(e){}}}
+    if(L.length>seen){seen=L.length;if(V.g===at.g&&V.k===at.k)draw()}};
+  try{const r=await sample(prompt,{signal:ctl.signal,onText:({text})=>{if(text.includes('{'))eat(text,false)}});eat(r.text,true);if(!busy.n)err='لم تصل مقترحات صالحة. أعد المحاولة.'}
+  catch(e){if(e?.code!=='aborted'&&!ctl.signal.aborted)err=e?.code==='rate_limited'?'الطلبات كثيرة الآن. انتظر قليلًا ثم أعد المحاولة.':e?.code==='not_granted'?'لم يُسمح للصفحة باستخدام Claude. وافق على الطلب عند ظهوره، أو اكتب بنفسك.':'تعذّر جلب المقترحات. أعد المحاولة.'}
+  busy=null;save(at.g);draw()}
+const str=v=>typeof v==='string'?v.trim():'';
+function moreAnnual(){const s=G(),g=GB[V.g];ask(`أنت خبير تخطيط في جمعية لتحفيظ القرآن الكريم بعنيزة. ${SCOPE}
+الهدف التفصيلي: ${g.t}. برامجنا: ${g.pr.map(p=>p.n).join('، ')}.
+اقترح 5 أهداف سنوية جديدة لعام 2027 تختلف عن هذه: ${s.a.o.map(x=>x.t).join(' | ')}.
+كل هدف يبدأ بـ«أن» وينتهي بـ«في 2027»، بلا أرقام مستهدفة، غاية لا وسيلة، وأصغر من الهدف التفصيلي. والوصف يبدأ بـ«نعرف في ديسمبر أننا بلغناه إذا».${OUT('5 عناصر بالشكل {"t":"الهدف","d":"الوصف"}')}`,x=>{if(str(x.t))s.a.o.push({id:uid(),t:str(x.t),d:str(x.d)})},'يكتب Claude أهدافًا سنوية أخرى')}
+const approved=()=>V.k===1&&G().a.s==='a0'&&ann().t===GB[V.g].an[0].t;
+function genGoals(more){const c=C(),a=ann(),g=GB[V.g];
+  if(!more){c.g={b:a.t,o:[],s:''};
+    if(approved())c.g.o.push({id:'p',t:g.plan.t,d:g.plan.d,tag:1});
+    else if(V.k>1&&G().a.s==='a0')c.g.o.push({id:'p',t:V.k===2?g.c2:g.c3,d:'',tag:1})}
+  const need=Math.max(3,5-c.g.o.length),end={1:'30 أبريل',2:'31 أغسطس',3:'31 ديسمبر'}[V.k];
+  const prev=[1,2].filter(k=>k<V.k&&cg(V.g,k)).map(k=>CY[k].n+': '+cg(V.g,k).t).join(' | ');
+  ask(SYS()+`برامج مناسبة لهذه الدورة: ${g.pr.filter(p=>p.cy.includes(V.k)).map(p=>p.n).join('، ')||'لا يوجد'}.
+${prev?'أهداف الدورات السابقة: '+prev+'. ابنِ عليها ولا تكررها.\n':''}اقترح ${need} أهداف متنوعة لهذه الدورة${c.g.o.length?'، تختلف عن: '+c.g.o.map(x=>x.t).join(' | '):''}.
+كل هدف يبدأ بـ«أن»، خطوة واحدة نحو الهدف السنوي تتسع لها أربعة أشهر، بلا أرقام. والوصف يبدأ بـ«نعرف في ${end} أننا حققناه إذا» ويتضمن رقمًا أو موعدًا.${OUT(need+' عناصر بالشكل {"t":"الهدف","d":"الوصف"}')}`,x=>{if(str(x.t))c.g.o.push({id:uid(),t:str(x.t),d:str(x.d)})},'يكتب Claude أهداف دورة تناسب هدفك السنوي')}
+function genRes(more){const c=C(),q=cg(),g=GB[V.g];
+  if(!more){c.r={b:q.t,o:[]};c.m=[];
+    if(q.id==='p'&&V.k===1&&q.t===g.plan.t){g.plan.r.forEach((r,i)=>c.r.o.push({id:'p'+(i+1),t:r.t,w:r.w,f:r.f,on:false,tag:1}));save();draw();return}}
+  const n=more?4:6;
+  ask(SYS()+`هدف الدورة المختار: ${q.t}
+وصفه: ${q.d}
+فريق الإدارة: ${TEAM.map(t=>t.join(' – ')).join('؛ ')}.
+اقترح ${n} نتائج (Key Results) تكفي معًا لتحقيق هدف الدورة${c.r.o.length?'، تختلف عن: '+c.r.o.map(x=>x.t).join(' | '):''}.
+كل نتيجة مقيسة برقم أو نسبة أو موعد داخل الدورة، وتقيس أثرًا لا مهمة، وتذكر الوضع الحالي. لا تخترع الوضع الحالي أبدًا: اكتب مكانه [ ] مثل «من [ ]% إلى 80%». واختر صاحبًا واحدًا مناسب المسمى، ونوّع الأصحاب.${OUT(n+' عناصر بالشكل {"t":"النتيجة","w":"اسم الصاحب كما ورد","f":"كل أسبوع أو كل أسبوعين أو كل شهر"}')}`,x=>{if(str(x.t))c.r.o.push({id:uid(),t:str(x.t),w:TEAM.some(t=>t[0]===x.w)?x.w:'',f:FR.includes(x.f)?x.f:FR[1],on:false})},'يكتب Claude نتائج تقيس هدف دورتك')}
+function genMeans(only){const c=C(),g=GB[V.g];let R=rs().filter(r=>only?r.id===only:!c.m.some(m=>m.r===r.id));
+  if(!only){R=R.filter(r=>{if(r.tag&&r.id[0]==='p'&&!c.m.some(m=>m.r===r.id)){const L=g.plan.m.filter(m=>'p'+m.r===r.id);L.forEach(m=>c.m.push({id:uid(),r:r.id,y:m.y,n:m.n,d:m.d,c:m.c,i:m.i,b:m.b,p:m.p,s:m.s,e:m.e,on:L.length===1||m.i===1,tag:1}));return !L.length}return true});save()}
+  if(!R.length){draw();return}
+  const z=CY[V.k];
+  ask(SYS()+`هدف الدورة: ${cg().t}
+النتائج المطلوب لها وسائل:
+${R.map((r,i)=>(i+1)+'. '+r.t).join('\n')}
+برامجنا في 2026 المرتبطة بالهدف (التكلفة سنوية بالريال):
+${g.pr.map(p=>`- ${p.n}: ${p.d}. المسؤول ${p.o}. التكلفة ${p.c}. ${p.cy.includes(V.k)?'يناسب هذه الدورة':'أنسب لدورة أخرى'}`).join('\n')}
+برامج أخرى للإدارة: ${GOALS.filter(x=>x.id!==V.g).flatMap(x=>x.pr.map(p=>p.n)).join('، ')}.
+اقترح لكل نتيجة 3 وسائل تنفيذ مختلفة${c.m.length?'، غير: '+c.m.map(m=>m.n).join('، '):''}. ابدأ ببرامج 2026 المناسبة باسمها، وأضف وسيلة جديدة حيث لا يوجد برنامج مناسب.
+y: مشروع (يبني شيئًا جديدًا عبر مراحل) أو نشاط (ينفذ في أيام) أو إجراء (قرار أو تغيير في طريقة العمل). c: رقم تكلفة الدورة بالريال بناءً على تكلفة 2026، أو 0 إن كان بلا تكلفة، أو null إن لم تستطع تقديرها. i: 1 رئيسي أو 0 ثانوي. b: 0 داخلي أو 1 خارجي يحتاج داعمًا. p: الشاهد الذي يثبت الإنجاز. s وe داخل ${z.s} و${z.e}. k: 1 إن كانت من برامج 2026 وإلا 0.${OUT(R.length*3+' عناصر بالشكل {"r":1,"y":"مشروع","n":"الاسم","d":"وصف في سطر","c":0,"i":1,"b":0,"p":"الشاهد","s":"2027-01-17","e":"2027-04-30","k":1}')}
+وإن وجدت بين برامج 2026 المرتبطة بالهدف برنامجًا لا يخدم تخصص الجمعية فلا تقترحه، وأضف له سطرًا بالشكل {"no":"اسم البرنامج كما ورد","why":"لا يتناسب لأن..."} بسبب صريح في جملة. ولا تستبعد «يتدارسونه» و«هدى ونور» و«نور القرآن» و«سباق المعاني»، فهي معتمدة. ولا تكتب هذا السطر لبرنامج مناسب للتخصص لكنه أنسب لدورة أخرى.`,x=>{if(str(x.no)){const X=c.x=c.x||[];if(g.pr.some(p=>p.n===str(x.no))&&!X.some(y=>y.n===str(x.no)))X.push({n:str(x.no),k:'استبعده Claude من المقترحات',w:str(x.why)});return}const r=R[(+x.r||1)-1];if(!r||!str(x.n))return;const dt=v=>/^\d{4}-\d\d-\d\d$/.test(v)&&v>=z.s&&v<=z.e?v:'';
+    c.m.push({id:uid(),r:r.id,y:TY.includes(x.y)?x.y:TY[1],n:str(x.n),d:str(x.d),c:typeof x.c==='number'?x.c:null,i:x.i?1:0,b:x.b?1:0,p:str(x.p),s:dt(x.s)||z.s,e:dt(x.e)||z.e,on:false,tag:x.k?2:3})},'يختار Claude وسائل من برامج 2026 لكل نتيجة')}
+function enter(n,quiet){V.st=n;err='';const c=C();
+  if(quiet){draw();return}
+  if(n===2&&!busy&&(!c.g.o.length||(c.g.b!==ann().t&&!c.g.s)))genGoals();
+  else if(n===3&&!busy&&(!c.r.o.length||(c.r.b!==cg().t&&!rs().length)))genRes();
+  else if(n===4&&!busy&&rs().some(r=>!c.m.some(m=>m.r===r.id)))genMeans();
+  draw();scrollTo(0,0)}
+/* الرسم */
+const ta=(v,p,cls='',lab='')=>`<textarea rows="1" class="${cls}" data-p="${p}" aria-label="${lab}">${esc(v)}</textarea>`;
+const sel=(v,o,p,lab,e)=>`<select data-p="${p}" aria-label="${lab}">${e?`<option value="">${e}</option>`:''}${o.map(x=>{const[k,t]=Array.isArray(x)?x:[x,x];return`<option value="${esc(k)}"${String(k)===String(v)?' selected':''}>${esc(t)}</option>`}).join('')}</select>`;
+const TG={1:'من خطتكم',2:'من برامج 2026',3:'جديد'};
+const wait=()=>busy?`<div class="wait" role="status"><i></i><span>${esc(busy.label)}${busy.n?`، وصل ${busy.n}`:''}</span><button class="lnk" data-a="stop" style="margin-inline-start:auto">إيقاف</button></div>`:err?`<p class="note">${esc(err)}</p>`:'';
+const stale=w=>`<div class="note">غيّرت ${w} بعد كتابة هذه المقترحات، فقد لا تناسبه.<div class="row" style="margin-top:6px"><button class="btn p" data-a="regen">ابنِ مقترحات جديدة</button><button class="btn" data-a="keep">أبقِ الحالية</button></div></div>`;
+function radio(list,s,path){return list.map(x=>{const on=x.id===s;return`<div class="op${on?' sel':''}"><button class="pick r" role="radio" aria-checked="${on}" aria-label="اختيار" data-a="sel" data-id="${x.id}"></button><div class="bd">${x.tag?`<span class="tag">${TG[x.tag]}</span>`:''}${on?ta(x.t,`${path}.${x.id}.t`,'big','النص')+`<label class="f">الوصف${ta(x.d,`${path}.${x.id}.d`,'','الوصف')}</label>`:`<button class="tx" data-a="sel" data-id="${x.id}">${esc(x.t)}</button><span class="dx">${esc(x.d)}</span>`}</div></div>`}).join('')}
+function meanF(m){const p=`m.${m.id}.`;return`<label class="f">اسم الوسيلة${ta(m.n,p+'n','big','اسم الوسيلة')}</label><label class="f">الوصف: ماذا؟ ولمن؟${ta(m.d,p+'d','','الوصف')}</label><div class="g2"><label class="f">النوع${sel(m.y,TY,p+'y','النوع')}</label><label class="f">التكلفة (ريال)<input inputmode="numeric" data-p="${p}c" value="${m.c??''}" placeholder="لم تُحدد"></label><label class="f">الأهمية${sel(m.i,[[1,'رئيسي'],[0,'ثانوي']],p+'i','الأهمية')}</label><label class="f">الموازنة${sel(m.b,[[0,'داخلي'],[1,'خارجي']],p+'b','الموازنة')}</label><label class="f">من<input type="date" data-p="${p}s" value="${esc(m.s)}" min="${CY[V.k].s}" max="${CY[V.k].e}"></label><label class="f">إلى<input type="date" data-p="${p}e" value="${esc(m.e)}" min="${CY[V.k].s}" max="${CY[V.k].e}"></label></div><label class="f">مؤشر التحقق${ta(m.p,p+'p','','مؤشر التحقق')}</label>`}
+const mline=m=>(clash(m)?`<span class="cl">${clash(m)}</span>`:'')+`${m.y}، ${m.c===null||m.c===''?'التكلفة لم تُحدد':nf(m.c)+' ريال'}، ${m.i?'رئيسي':'ثانوي'}`;
+function home(){const ready=GOALS.filter(g=>stage(g.id,V.k)===5).length;let ar='',h=`<p class="lead">اضغط هدفًا تفصيليًا، واختر من مقترحاته هدفًا سنويًا، ثم امضِ خطوة خطوة حتى تكتمل خطته. المكتمل في ${CY[V.k].n}: ${ready} من 8، وآخر موعد لرفعها ${CY[V.k].due}.</p>`+cyc();
+  GOALS.forEach(g=>{if(g.area!==ar){ar=g.area;h+=`<h2 class="area">${esc(ar)}</h2>`}const s=stage(g.id,V.k),a=ann(g.id);
+    h+=`<button class="goal" data-a="open" data-id="${g.id}"><span class="h"><span class="n">${g.id}</span>${esc(g.t)}</span><p>${a?esc(a.t):'خمسة مقترحات لهدف سنوي تنتظر اختيارك'}</p><span class="seg">${[1,2,3,4,5].map(i=>`<i class="${i<=s?'on':''}"></i>`).join('')}<span>${['لم يبدأ','الهدف السنوي','هدف الدورة','النتائج','بقي إكمال','جاهزة'][s]}</span></span></button>`});return h}
+const hol=()=>{const L=HO.filter(h=>h.s>=CY[V.k].s&&h.s<=CY[V.k].e);return`<p class="hol">${L.length?L.map(h=>`<span><b>${h.n}:</b> ${span(h)}</span>`).join(''):'<span>لا تقع إجازة العيدين ولا الصيف في هذه الدورة.</span>'}${L.length?'<span>للتنبيه فقط، فعملنا مستمر طوال السنة.</span>':''}</p>`};
+const cyc=()=>`<div class="cyc">${[1,2,3].map(k=>`<button data-a="cy" data-id="${k}" aria-pressed="${k===V.k}">${CY[k].n}<small>${CY[k].p}</small></button>`).join('')}</div>`+hol();
+function goal(){const g=GB[V.g],s=G(),c=C(),a=ann(),q=cg(),n=V.st,s0=stage(V.g,V.k);
+  let h=`<button class="back" data-a="home">كل الأهداف ›</button><div class="gh"><h2>${g.id} ${esc(g.t)}</h2></div><div class="steps">${SN.map((t,i)=>`<button data-a="step" data-id="${i+1}" class="${i<s0?'done':''}"${n===i+1?' aria-current="step"':''}${i&&i>s0&&n!==i+1?' disabled':''}>${t}</button>`).join('')}</div>`;
+  if(n>1)h+=cyc();
+  if(n===1)h+=`<p class="q">اختر الهدف السنوي لإدارتكم</p><p class="hint">بعد الاختيار تستطيع تعديل النص مباشرة.</p><div role="radiogroup" aria-label="الأهداف السنوية">${radio(s.a.o,s.a.s,'a')}</div>${wait()}<div class="row"><button class="btn" data-a="more"${busy?' disabled':''}>مقترحات أخرى</button><button class="btn" data-a="own">أكتب هدفي بنفسي</button></div>${remBox(remOf(V.g,"مقترح هدف سنوي"))}`;
+  if(n===2)h+=`<p class="ctx"><b>الهدف السنوي:</b> ${esc(a.t)}</p>${c.g.o.length&&c.g.b!==a.t&&!busy?stale('الهدف السنوي'):''}<p class="q">اختر هدف ${CY[V.k].n}</p><p class="hint">خطوة واحدة نحو الهدف السنوي، تكتمل في أربعة أشهر.</p><div role="radiogroup" aria-label="أهداف الدورة">${radio(c.g.o,c.g.s,'g')}</div>${wait()}<div class="row"><button class="btn" data-a="more"${busy?' disabled':''}>مقترحات أخرى</button><button class="btn" data-a="own">أكتب هدفي بنفسي</button></div>`;
+  if(n===3)h+=`<p class="ctx"><b>هدف الدورة:</b> ${esc(q.t)}</p>${c.r.o.length&&c.r.b!==q.t&&!busy?stale('هدف الدورة'):''}<p class="q">اختر من 3 إلى 5 نتائج</p><p class="hint">علامات نعرف بها آخر الدورة أننا وصلنا. عبّئ [ ] بالرقم الحالي إن عرفته.</p>${c.r.o.map(r=>`<div class="op${r.on?' sel':''}"><button class="pick" role="checkbox" aria-checked="${!!r.on}" aria-label="اختيار النتيجة" data-a="tgr" data-id="${r.id}"></button><div class="bd">${r.tag?`<span class="tag">${TG[r.tag]}</span>`:''}${r.on?ta(r.t,`r.${r.id}.t`,'big','النتيجة')+`<div class="g2 ow2"><label class="f">الصاحب${own(r)}</label><label class="f">المتابعة${sel(r.f,FR,`r.${r.id}.f`,'المتابعة')}</label></div>`:`<button class="tx" data-a="tgr" data-id="${r.id}">${esc(r.t)}</button><span class="dx">${esc(r.w||'بلا صاحب')}، ${esc(r.f)}</span>`}</div></div>`).join('')}${wait()}<div class="row"><button class="btn" data-a="more"${busy?' disabled':''}>مقترحات أخرى</button><button class="btn" data-a="own">أكتب نتيجة بنفسي</button></div>`;
+  if(n===4){h+=`<p class="q">اختر وسيلة أو أكثر لكل نتيجة</p><p class="hint">ماذا سنعمل لنصل إلى النتيجة؟ وتستطيع إضافة أي برنامج من 2026.</p>${wait()}`;
+    rs().forEach((r,i)=>{h+=`<section class="rg"><h3>${i+1}. ${esc(r.t)}</h3>${c.m.filter(m=>m.r===r.id).map(m=>`<div class="op${m.on?' sel':''}"><button class="pick" role="checkbox" aria-checked="${!!m.on}" aria-label="اختيار الوسيلة" data-a="tgm" data-id="${m.id}"></button><div class="bd">${m.tag?`<span class="tag">${TG[m.tag]}</span>`:''}<button class="tx" data-a="tgm" data-id="${m.id}">${esc(m.n||'وسيلة جديدة')}</button><span class="dx">${esc(m.d)}</span><span class="dx">${mline(m)}</span></div></div>`).join('')}<label class="f">أضف من برامج 2026<select data-prog="${r.id}"><option value="">اختر برنامجًا</option><optgroup label="برامج هذا الهدف">${g.pr.map((p,j)=>`<option value="${g.id}|${j}">${esc(p.n)}</option>`).join('')}</optgroup>${GOALS.filter(x=>x!==g).map(x=>`<optgroup label="${esc(x.t)}">${x.pr.map((p,j)=>`<option value="${x.id}|${j}">${esc(p.n)}</option>`).join('')}</optgroup>`).join('')}</select></label><div class="row" style="margin-top:6px"><button class="btn" data-a="morem" data-id="${r.id}"${busy?' disabled':''}>مقترحات أخرى</button><button class="btn" data-a="ownm" data-id="${r.id}">أكتب وسيلة بنفسي</button></div></section>`});h+=remBox(remOf(V.g).filter(x=>x.k!=='مقترح هدف سنوي'))}
+  if(n===5){h+=`<div id="chk">${chk()}</div><label class="f">الهدف السنوي${ta(a.t,`a.${a.id}.t`,'big','الهدف السنوي')}</label><label class="f">وصفه${ta(a.d,`a.${a.id}.d`,'','وصف الهدف السنوي')}</label><label class="f">هدف ${CY[V.k].n}${ta(q.t,`g.${q.id}.t`,'big','هدف الدورة')}</label><label class="f">وصفه${ta(q.d,`g.${q.id}.d`,'','وصف هدف الدورة')}</label>`;
+    rs().forEach((r,i)=>{h+=`<section class="res"><div class="in"><span class="num">النتيجة ${i+1}</span>${ta(r.t,`r.${r.id}.t`,'big','النتيجة')}<div class="g2 ow2"><label class="f">الصاحب${own(r)}</label><label class="f">المتابعة${sel(r.f,FR,`r.${r.id}.f`,'المتابعة')}</label></div><button class="lnk" data-a="tgr" data-id="${r.id}">إزالة النتيجة</button></div>${ms(r.id).map(m=>`<details class="m" data-d="${m.id}"${OP.has(m.id)?' open':''}><summary><b>${esc(m.n||'وسيلة جديدة')}</b><br>${mline(m)}</summary><div class="in">${meanF(m)}<button class="lnk" data-a="tgm" data-id="${m.id}">إزالة الوسيلة</button></div></details>`).join('')}<div class="in"><button class="lnk" data-a="ownm" data-id="${r.id}">إضافة وسيلة</button></div></section>`});
+    h+=`<div class="row"><button class="btn p" data-a="copy">نسخ خطة الهدف</button><button class="btn" data-a="step" data-id="3">إضافة نتيجة</button></div>`}
+  return h}
+const OP=new Set();
+const own=r=>sel(r.w,[...TEAM.map(t=>[t[0],t[0]+' – '+t[1]]),...(r.w&&!TEAM.some(t=>t[0]===r.w)?[r.w]:[])],`r.${r.id}.w`,'الصاحب','يُسمّى لاحقًا');
+function chk(){const L=checks(),b=blanks(V.g,V.k);return`<div class="note"><b>${L.length?'بقي قبل الرفع':'مكتملة حسب شروط منهاج'}</b><br>تكلفة الدورة: ${nf(cost(V.g,V.k))} ريال${b?`. وفي ${b} من النتائج رقم حالي لم يُعبأ [ ]`:''}${L.length?`<ul class="chk">${L.map(x=>`<li>${x[1]===5?esc(x[0]):`<button data-a="step" data-id="${x[1]}">${esc(x[0])}</button>`}</li>`).join('')}</ul>`:''}</div>`}
+function year(){const pc=d=>(d/365*100).toFixed(2)+'%';return`<h2 class="q" style="margin-top:24px">إجازات 2027</h2><div class="yr" role="img" aria-label="شريط السنة والإجازات">${[1,2,3].map(k=>`<div class="yc" style="inset-inline-start:${pc(dy(CY[k].s))};width:${pc(dy(CY[k].e)-dy(CY[k].s)+1)}">${CY[k].n}</div>`).join('')}${HO.map(h=>`<i style="inset-inline-start:${pc(dy(h.s))};width:${pc(dy(h.e)-dy(h.s)+1)}"></i>`).join('')}${MN.map((m,i)=>`<em class="${i%3?'x':''}" style="inset-inline-start:${pc(dy(`2027-${String(i+1).padStart(2,'0')}-01`))}">${m}</em>`).join('')}</div><div class="hl">${HO.map(h=>`<div><b>${h.n}</b><span>${span(h)}<br><small>${h.h}هـ، ${dy(h.e)-dy(h.s)+1} يومًا</small></span></div>`).join('')}</div><p class="hint">حسب التقويم الدراسي 1448هـ، ويعود الطلاب الأحد 22 أغسطس. ويوم العيد نفسه يثبت بالرؤية. عملنا مستمر فيها، وهي هنا للتنبيه.</p>`}
+const DELETED=[['حفل المعايدة','برنامج اجتماعي لا يخدم الحفظ أو التلاوة أو التجويد مباشرة، والجمعية تستهدف القرآن الكريم حفظًا وتلاوةً وتجويدًا فقط.'],['بناء الشخصية المتكاملة','برنامج تربوي مهاري عام خارج تخصص الجمعية؛ والقيم تُبنى من الآيات التي يحفظها الطلاب ويتلونها (هدف 1.2).']];
+const CYN=c=>String(c||'').split('').map(x=>({1:'الأولى',2:'الثانية',3:'الثالثة'})[x]).filter(Boolean).join('، ');
+function prog(){const n=GOALS.reduce((a,g)=>a+g.pr.length,0),tot=GOALS.reduce((a,g)=>a+g.pr.reduce((b,p)=>b+(+p.c||0),0),0);
+  let h=`<p class="lead">برامج 2026 هي الممكنات التي تُبنى عليها خطة 2027: ${n} برنامجًا موزعة على الأهداف الثمانية، بتكلفة 2026 قدرها ${nf(tot)} ريال. افتح هدف البرنامج، ثم أضفه وسيلةً لإحدى نتائجه من خطوة الوسائل (قائمة «من برامج 2026»).</p><p class="hint">المعايير: كل برنامج يخدم القرآن الكريم حفظًا وتلاوةً وتجويدًا فقط، ويُربط بنتيجة مقيسة لها صاحب واحد، ويُحدَّد نوعه وتكلفته وموازنته ومؤشر التحقق منه وفترته داخل الدورة.</p>`;
+  let ar='';GOALS.forEach(g=>{if(g.area!==ar){ar=g.area;h+=`<h2 class="area">${esc(ar)}</h2>`}
+    h+=`<h3 style="margin:18px 0 6px">${g.id} ${esc(g.t)} <span class="dx">(${g.pr.length} برامج)</span></h3>`+g.pr.map(p=>`<div class="pg"><h3>${esc(p.n)}</h3><div>${esc(p.d)}</div><div class="dx">التكلفة في 2026: ${p.c==null||p.c===''?'لم تُحدد':nf(p.c)+' ريال'} · المسؤول: ${esc(p.o||'—')}${p.cy?' · الدورات: '+CYN(p.cy):''}</div><div class="act"><button class="btn" data-a="open" data-id="${g.id}">افتح خطة الهدف ${g.id}</button></div></div>`).join('')});
+  h+=`<h2 class="area">ما حُذف من برامج 2026 وسببه</h2>`+DELETED.map(d=>`<div class="pg"><h3>${esc(d[0])}</h3><div class="dx">${esc(d[1])}</div></div>`).join('');
+  return h}
+function sum(){const k=V.k,R=GOALS.flatMap(g=>rs(g.id,k).map(r=>({...r,g:g.id}))),M=R.flatMap(r=>ms(r.id,r.g,k)),un=M.filter(m=>m.c===null||m.c==='').length,W={};R.forEach(r=>W[r.w||'بلا صاحب']=(W[r.w||'بلا صاحب']||0)+1);const O=Object.entries(W).sort((a,b)=>b[1]-a[1]),mx=O[0]?.[1]||1;
+  return cyc()+`<div class="kp"><div><b>${GOALS.filter(g=>stage(g.id,k)===5).length} من 8</b><span>أهداف مكتملة</span></div><div><b>${R.length}</b><span>نتائج</span></div><div><b>${M.length}</b><span>وسائل تنفيذ</span></div><div><b>${nf(GOALS.reduce((s,g)=>s+cost(g.id,k),0))}</b><span>ريال${un?`، و${un} بلا تكلفة محددة`:''}</span></div></div>
+  <h2 class="q">النتائج عند كل صاحب</h2>${O.length?O.map(([n,c])=>`<div class="ow"><span>${esc(n)}</span><i style="width:${c/mx*100}%"></i><b>${c}</b></div>`).join(''):'<p class="hint">تظهر الأسماء هنا بعد اختيار النتائج.</p>'}
+  ${year()}<h2 class="q" style="margin-top:24px">خطة ${CY[k].n}</h2>${GOALS.map(g=>{const a=ann(g.id),q=cg(g.id,k);return`<section class="res"><div class="in"><b>${g.id} ${esc(g.t)}</b>${a?`<p>${esc(a.t)}</p>`:'<p class="hint">لم يُختر هدفه السنوي.</p>'}${q?`<p class="dx"><b>هدف الدورة:</b> ${esc(q.t)}</p>`:''}${rs(g.id,k).map((r,i)=>`<p style="margin-top:8px">${i+1}. ${esc(r.t)}<br><span style="color:var(--mute);font-size:15px">${esc(r.w||'بلا صاحب')}. ${ms(r.id,g.id,k).map(m=>esc(m.n)).join('، ')||'بلا وسيلة'}</span></p>`).join('')}<button class="lnk" data-a="open" data-id="${g.id}">فتح الهدف</button></div></section>`}).join('')}<div class="row"><button class="btn p" data-a="copyall">نسخ الخطة كاملة</button></div>${remBox(remAll(),1)}`}
+function draw(){
+  const y=scrollY,ae=document.activeElement,fp=ae?.dataset?.p,ps=fp&&ae.tagName==='TEXTAREA'?[ae.selectionStart,ae.selectionEnd]:null;$('#t-goals').setAttribute('aria-current',V.p!=='sum');$('#t-sum').setAttribute('aria-current',V.p==='sum');$('#t-prog').setAttribute('aria-current',V.p==='prog');$('#t-goals').setAttribute('aria-current',V.p==='home'||V.p==='goal');
+  app.innerHTML=(RO?'<div class="ro-note">حسابك للاطلاع فقط. التعديل لمن منحه مدير النظام صلاحية «الخطة التشغيلية».</div>':'')+(V.p==='home'?home():V.p==='sum'?sum():V.p==='prog'?prog():goal());
+  if(!CSS.supports('field-sizing','content'))app.querySelectorAll('textarea').forEach(grow);
+  if(fp){const n=app.querySelector(`[data-p="${CSS.escape(fp)}"]`);n?.focus({preventScroll:true});if(ps&&n)n.setSelectionRange(...ps)}
+  bar();scrollTo(0,y)}
+const grow=t=>{t.style.height='auto';t.style.height=t.scrollHeight+2+'px'};
+const gate=()=>V.st===1?!ann()&&'اختر هدفًا سنويًا للمتابعة':V.st===2?!cg()&&'اختر هدف الدورة للمتابعة':V.st===3?(rs().length<3?`اخترت ${rs().length}، والمطلوب 3 على الأقل`:rs().length>5&&`اخترت ${rs().length}، والحد الأعلى 5`):V.st===4?(n=>n&&`${n} من النتائج بلا وسيلة مختارة`)(rs().filter(r=>!ms(r.id).length).length):'';
+function bar(){const b=$('#bar');b.hidden=V.p!=='goal';if(b.hidden)return;const w=gate();$('#b-next').disabled=!!w;$('#b-prev').style.visibility=V.st===1?'hidden':'';
+  const i=GOALS.findIndex(g=>g.id===V.g);$('#b-next').textContent=V.st<5?'التالي':i<7?'الهدف التالي':'الملخص';
+  $('#b-msg').textContent=w||(V.st<5?'التالي: '+SN[V.st]:checks().length?'بقي '+checks().length+' قبل الرفع':'هذا الهدف جاهز للرفع')}
+function toast(t,u){undo=u||null;const e=$('#toast');e.firstElementChild.textContent=t;e.lastElementChild.hidden=!u;e.hidden=false;clearTimeout(tt);tt=setTimeout(()=>e.hidden=true,6000)}
+const snap=()=>{const id=V.g,o=cl(S[id]);return()=>{S[id]=o;save(id);draw()}};
+/* النسخ */
+function text(id,k){const g=GB[id],a=ann(id),q=cg(id,k);let t=`*${id} ${g.t}*\n`;if(!a)return t+'لم يُختر الهدف السنوي.\n';t+=`الهدف السنوي: ${a.t}\nوصفه: ${a.d}\n`;if(!q)return t;t+=`\n*هدف ${CY[k].n}:* ${q.t}\nوصفه: ${q.d}\n`;
+  rs(id,k).forEach((r,i)=>{t+=`\n*النتيجة ${i+1}:* ${r.t}\nالصاحب: ${r.w||'لم يُحدد'}، المتابعة: ${r.f}\n`;ms(r.id,id,k).forEach(m=>t+=`- ${m.y}: ${m.n}. ${m.d}\n  التكلفة: ${m.c===null||m.c===''?'لم تُحدد':nf(m.c)+' ريال'}، ${m.i?'رئيسي':'ثانوي'}، موازنة ${m.b?'خارجية':'داخلية'}، من ${m.s} إلى ${m.e}\n  مؤشر التحقق: ${m.p}\n`)});return t}
+async function copy(t){try{await navigator.clipboard.writeText(t);toast('نُسخت الخطة، ألصقها حيث تريد')}catch(e){toast('لم يسمح المتصفح بالنسخ')}}
+const blankMean=r=>({id:uid(),r,y:'نشاط',n:'',d:'',c:null,i:1,b:0,p:'',s:CY[V.k].s,e:CY[V.k].e,on:true});
+/* الأحداث */
+const go=h=>{if(location.hash!==h)location.hash=h;else route()};
+function route(quiet){const m=location.hash.match(/^#goal-(\d)-(\d)$/),id=m&&m[1]+'.'+m[2];
+  if(id&&GB[id]){if(V.p!=='goal'||V.g!==id){V.p='goal';V.g=id;V.st=0;const s=stage(id,V.k);const n=s===0?1:Math.min(5,s+1),c=C();quiet===true&&((n===2&&!c.g.o.length)||(n===3&&!c.r.o.length))?enter(n-1,true):enter(n,quiet===true);return}}else V.p=location.hash==='#summary'?'sum':location.hash==='#programs'?'prog':'home';err='';draw();scrollTo(0,0)}
+addEventListener('hashchange',()=>route());
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b||b.disabled)return;const a=b.dataset.a,id=b.dataset.id;
+  if(a==='home')return go('#goals');if(a==='sum')return go('#summary');if(a==='prog')return go('#programs');if(a==='open')return go('#goal-'+id.replace('.','-'));
+  if(a==='undo'){undo?.();undo=null;$('#toast').hidden=true;return}
+  if(a==='stop'){busy?.ctl.abort();return}
+  if(a==='copy')return copy(text(V.g,V.k));if(a==='copyall')return copy(GOALS.map(g=>text(g.id,V.k)).join('\n'));
+  if(a==='cy'){if(busy)return toast('انتظر اكتمال المقترحات أو أوقفها');V.k=+id;if(V.p==='goal'){const s=stage(V.g,V.k);enter(Math.max(2,Math.min(V.st,s+1)))}else draw();return}
+  if(a==='step'||a==='prev'||a==='next'){if(busy)return toast('انتظر اكتمال المقترحات أو أوقفها');
+    if(a==='next'&&V.st===5){const i=GOALS.findIndex(g=>g.id===V.g);return go(i<7?'#goal-'+GOALS[i+1].id.replace('.','-'):'#summary')}
+    return enter(a==='step'?+id:V.st+(a==='next'?1:-1))}
+  if(busy&&/^(sel|regen|more|own|morem)$/.test(a)&&a!=='sel'&&a!=='own')return;
+  const s=G(),c=C();
+  if(a==='sel'){const t=V.st===1?s.a:c.g;t.s=id}
+  else if(a==='tgr'){const r=find(c.r.o,id);if(V.st===5){const u=snap();r.on=false;toast('أُزيلت النتيجة',u)}else r.on=!r.on}
+  else if(a==='tgm'){const m=find(c.m,id);if(V.st===5){const u=snap();m.on=false;toast('أُزيلت الوسيلة',u)}else m.on=!m.on}
+  else if(a==='more')return V.st===1?moreAnnual():V.st===2?genGoals(1):genRes(1);
+  else if(a==='morem')return genMeans(id);
+  else if(a==='regen'){const u=snap();V.st===2?genGoals():genRes();toast('أُعيد بناء المقترحات',u);return}
+  else if(a==='keep'){V.st===2?c.g.b=ann().t:c.r.b=cg().t}
+  else if(a==='own'){const n=uid();if(V.st===3)c.r.o.push({id:n,t:'',w:'',f:FR[1],on:true});else{const t=V.st===1?s.a:c.g;t.o.push({id:n,t:'',d:''});t.s=n}save();draw();const f=[...app.querySelectorAll('textarea.big')].pop();f?.focus();return}
+  else if(a==='ownm'){const m=blankMean(id);c.m.push(m);save();OP.add(m.id);if(V.st!==5){V.st=5;}draw();const f=app.querySelector(`[data-p="m.${m.id}.n"]`);f?.scrollIntoView({block:'center'});f?.focus();return}
+  else return;
+  save();draw()});
+app.addEventListener('toggle',e=>{const d=e.target.dataset?.d;if(d)e.target.open?OP.add(d):OP.delete(d)},true);
+app.addEventListener('input',e=>{const t=e.target,p=t.dataset.p;if(!p)return;const[k,id,f]=p.split('.'),c=C(),o=find(k==='a'?G().a.o:k==='g'?c.g.o:k==='r'?c.r.o:c.m,id);if(!o)return;
+  let v=t.value;if(f==='c'){const d=v.replace(/[٠-٩]/g,x=>'٠١٢٣٤٥٦٧٨٩'.indexOf(x)).replace(/[^\d]/g,'');if(d!==v)t.value=d;v=d===''?null:+d}if(f==='i'||f==='b')v=+v;
+  const was=o[f];o[f]=v;if(k==='a'&&f==='t'&&V.st===5&&c.g.b===was)c.g.b=v;if(k==='g'&&f==='t'&&V.st===5&&c.r.b===was)c.r.b=v;
+  if(t.tagName==='TEXTAREA'&&!CSS.supports('field-sizing','content'))grow(t);
+  if(k==='m'&&V.st===5){const q=t.closest('details')?.querySelector('summary');if(q)q.innerHTML=`<b>${esc(o.n||'وسيلة جديدة')}</b><br>${mline(o)}`}
+  const x=$('#chk');if(x)x.innerHTML=chk();bar();save()});
+app.addEventListener('change',e=>{const r=e.target.dataset.prog;if(!r||!e.target.value)return;const[g,j]=e.target.value.split('|'),p=GB[g].pr[j],m=blankMean(r);Object.assign(m,{n:p.n,d:p.d,c:p.c,y:'مشروع',tag:2});C().m.push(m);save();draw();toast('أُضيف «'+p.n+'» بتكلفته السنوية في 2026، راجعها في الخطة')});
+route(true);boot();
+}
+</script>
+</body>
+</html>

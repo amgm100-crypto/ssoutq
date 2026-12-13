@@ -734,7 +734,7 @@ const uid=()=>crypto.randomUUID?crypto.randomUUID():'x'+Math.random().toString(3
 function busy(on){let b=$('#busy');if(on){if(!b){b=document.createElement('div');b.id='busy';b.innerHTML='<i></i>';document.body.appendChild(b)}}else b?.remove()}
 const isAdmin=()=>me()?.role==='admin';
 const isDept=()=>me()?.role==='dept';
-const PERMS=[['plans','الخطط','اعتماد خطط المجمعات أو إعادتها'],['accounts','الحسابات','إدارة حسابات المجمعات والأقسام'],['wisam','وسام','تحديث الإحصائيات أو رفع ملفها'],['events','المواعيد والزيارات','إضافتها وتعديلها لأي جهة'],['meetings','الاجتماعات والمحاضر','إضافة المحاضر ومتابعة كل القرارات'],['reports','التقارير','تقارير كل المجمعات'],['competition','مسابقة الملك سلمان','إدارة اللجان والمتسابقين والمحكّمين والنتائج'],['settings','الإعدادات','التقويم الدراسي والهوية']];
+const PERMS=[['plans','الخطط','اعتماد خطط المجمعات أو إعادتها'],['accounts','الحسابات','إدارة حسابات المجمعات والأقسام'],['wisam','وسام','تحديث الإحصائيات أو رفع ملفها'],['events','المواعيد والزيارات','إضافتها وتعديلها لأي جهة'],['meetings','الاجتماعات والمحاضر','إضافة المحاضر ومتابعة كل القرارات'],['reports','التقارير','تقارير كل المجمعات'],['competition','مسابقة الملك سلمان','إدارة اللجان والمتسابقين والمحكّمين والنتائج'],['oplan','الخطة التشغيلية','بناء خطة الإدارة في منهاج وتعديلها (الاطلاع متاح لكل الأقسام)'],['settings','الإعدادات','التقويم الدراسي والهوية']];
 const can=p=>isAdmin()||!!me()?.perms?.[p];
 const isCx=()=>me()?.role==='complex';
 const canVisit=()=>can('events')||(isDept()&&!!S.departments.find(d=>d.id===me().deptId)?.visits);
@@ -812,8 +812,8 @@ let R={v:null,arg:{}};
 function go(v,arg){document.body.classList.remove('nav-open');R={v,arg:arg||{}};render();window.scrollTo(0,0)}
 function toggleNav(on){document.body.classList.toggle('nav-open',on)}
 function navItems(){return isAdmin()
-  ?[['today','اليوم',I.today],['requests','الطلبات',I.form],['plans','الخطط',I.plans],['wisam','وسام',I.star],['kc','مسابقة الملك سلمان',I.trophy],['events','المواعيد',I.cal],['visits','الزيارات',I.visit],['complexes','الحسابات',I.cx],['meetings','الاجتماعات',I.meet],['evidence','الشواهد',I.files],['reports','التقارير',I.rep],['settings','الإعدادات',I.set]]
-  :isDept()?[['today','اليوم',I.today],['requests','الطلبات',I.form]].concat(can('plans')?[['plans','الخطط',I.plans]]:[],can('wisam')?[['wisam','وسام',I.star]]:[],can('competition')?[['kc','مسابقة الملك سلمان',I.trophy]]:[],[['events',can('events')?'المواعيد':'مواعيد القسم',I.cal]],canVisit()?[['visits','الزيارات',I.visit]]:[],can('accounts')?[['complexes','الحسابات',I.cx]]:[],can('meetings')?[['meetings','الاجتماعات',I.meet]]:[],(can('reports')||can('plans'))?[['evidence','الشواهد',I.files]]:[],can('reports')?[['reports','التقارير',I.rep]]:[],can('settings')?[['settings','الإعدادات',I.set]]:[])
+  ?[['today','اليوم',I.today],['requests','الطلبات',I.form],['plans','الخطط',I.plans],['oplan','الخطة التشغيلية',I.rep],['wisam','وسام',I.star],['kc','مسابقة الملك سلمان',I.trophy],['events','المواعيد',I.cal],['visits','الزيارات',I.visit],['complexes','الحسابات',I.cx],['meetings','الاجتماعات',I.meet],['evidence','الشواهد',I.files],['reports','التقارير',I.rep],['settings','الإعدادات',I.set]]
+  :isDept()?[['today','اليوم',I.today],['requests','الطلبات',I.form]].concat(can('plans')?[['plans','الخطط',I.plans]]:[],[['oplan','الخطة التشغيلية',I.rep]],can('wisam')?[['wisam','وسام',I.star]]:[],can('competition')?[['kc','مسابقة الملك سلمان',I.trophy]]:[],[['events',can('events')?'المواعيد':'مواعيد القسم',I.cal]],canVisit()?[['visits','الزيارات',I.visit]]:[],can('accounts')?[['complexes','الحسابات',I.cx]]:[],can('meetings')?[['meetings','الاجتماعات',I.meet]]:[],(can('reports')||can('plans'))?[['evidence','الشواهد',I.files]]:[],can('reports')?[['reports','التقارير',I.rep]]:[],can('settings')?[['settings','الإعدادات',I.set]]:[])
   :[['home','الرئيسية',I.today],['requests','الطلبات',I.form],['myplan','خطتي',I.plans],['evidence','الشواهد',I.files],['wisam','وسام',I.star],['kc','مسابقة الملك سلمان',I.trophy],['visits','الزيارات',I.visit],['meetings','الاجتماعات',I.meet],['reports','التقرير',I.rep]]}
 
 function demoBar(){return ''}
@@ -836,7 +836,7 @@ function render(){
   <div class="layout"><nav class="nav" aria-label="صفحات المنصة"><div class="nav-h"><b>القائمة</b><button class="btn sm" onclick="toggleNav(false)" aria-label="إغلاق القائمة">×</button></div>${navBtns}</nav><div class="nav-ov" onclick="toggleNav(false)"></div><main id="main"></main></div>
   <footer class="app-foot">© ${new Date().getFullYear()} · الجمعية الخيرية لتحفيظ القرآن الكريم بعنيزة</footer>
 `;
-  const V={today:vToday,plans:vPlans,plan:vPlan,complexes:vComplexes,meetings:vMeetings,meeting:vMeeting,reports:vReports,settings:vSettings,events:vEvents,wisam:vWisam,visits:vVisits,evidence:vEvidence,kc:vKc,requests:vRequests,reqnew:vReqNew,req:vReq,home:vHome,myplan:()=>vPlan({cid:u.complexId,tid:R.arg.tid||activeTerm()?.id})};
+  const V={today:vToday,plans:vPlans,plan:vPlan,complexes:vComplexes,meetings:vMeetings,meeting:vMeeting,reports:vReports,settings:vSettings,events:vEvents,wisam:vWisam,visits:vVisits,evidence:vEvidence,kc:vKc,oplan:vOplan,requests:vRequests,reqnew:vReqNew,req:vReq,home:vHome,myplan:()=>vPlan({cid:u.complexId,tid:R.arg.tid||activeTerm()?.id})};
   $('#main').innerHTML=(V[R.v]||vToday)(R.arg);
   hydrateEv($('#main'));
 }
@@ -1706,6 +1706,7 @@ ${text?'نص مستخرج من الملف (قد يكون ترتيب الكلما
 const KBR={1:{name:'الأول',desc:'القرآن كاملاً بالقراءات العشر رواية ودراية',juz:30},2:{name:'الثاني',desc:'القرآن كاملاً مع تفسير مفرداته',juz:30},3:{name:'الثالث',desc:'القرآن كاملاً',juz:30},4:{name:'الرابع',desc:'عشرون جزءاً متتالية',juz:20},5:{name:'الخامس',desc:'عشرة أجزاء متتالية',juz:10},6:{name:'السادس',desc:'خمسة أجزاء متتالية',juz:5}};
 let KC=null,KCload=false;
 async function kcLoad(){if(KCload)return;KCload=true;try{const [cs,sc]=await Promise.all([q(sb.from('kc_contestants').select('*')),q(sb.from('kc_scores').select('*'))]);KC={cs,sc}}catch(e){KC={cs:[],sc:[],err:errMsg(e)}}KCload=false;render()}
+function vOplan(){setTimeout(()=>location.href='op.html',50);return '<div class="empty"><b>جارٍ فتح الخطة التشغيلية…</b><a href="op.html">اضغط هنا إن لم تُفتح تلقائياً</a></div>'}
 function vKc(){
   if(can('competition')){setTimeout(()=>location.href='kc.html',50);return '<div class="empty"><b>جارٍ فتح منصة التحكيم…</b><a href="kc.html">اضغط هنا إن لم تُفتح تلقائياً</a></div>'}
   if(!KC){kcLoad();return '<div class="empty">جارٍ تحميل بيانات المسابقة…</div>'}
