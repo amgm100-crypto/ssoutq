@@ -41,7 +41,7 @@ button{cursor:pointer;background:none;border:0;text-align:start}
 </style>
 <header class="top"><div class="w">
   <div class="tr"><img src="op-logo.svg" alt="مدكر"><div><h1>الخطة التشغيلية 2027</h1><p>إدارة المجمعات والحلق، «جمعية مدكر» · <a href="index.html" style="color:var(--gold)">العودة إلى المنصة</a></p></div></div>
-  <nav class="tabs"><button id="t-goals" data-a="home">الأهداف</button><button id="t-sum" data-a="sum">الملخص</button><button id="t-prog" data-a="prog">ممكنات 2026</button><span class="st" id="st" role="status">جارٍ التحميل</span></nav>
+  <nav class="tabs"><button id="t-goals" data-a="home">الأهداف</button><button id="t-sum" data-a="sum">الملخص</button><button id="t-prog" data-a="prog">ممكنات 2026</button><button id="t-save" data-a="savenow" title="حفظ التقدم الآن">حفظ التقدم</button><span class="st" id="st" role="status">جارٍ التحميل</span></nav>
 </div></header>
 <style>
 main{padding-block:24px 110px}
@@ -196,7 +196,7 @@ function push(id){
     if(error){dirty.add(id);st('تعذّر الحفظ، أعد المحاولة بتعديل بسيط')}else if(!dirty.size)st('محفوظ')})
 }
 function take(id,d){if(!GB[id]||!d||!d.a||!d.c||dirty.has(id))return false;const n=cl(d),same=JSON.stringify(n)===JSON.stringify(S[id]);S[id]=n;return !same}
-let sb=null,RO=true,UID=null;
+let sb=null,RO=true,UID=null,VERS=[];
 async function boot(){
   draw();
   try{sb=supabase.createClient('https://epojbfudszfwihotbfty.supabase.co','sb_publishable_Ihe8uZhakjjM88uzc-vMWg_Dsi_iBZ3',{db:{schema:'majamie'}});
@@ -206,9 +206,9 @@ async function boot(){
     if(!pf||!['admin','dept'].includes(pf.role)){location.replace('index.html');return}
     RO=!(pf.role==='admin'||pf.perms?.oplan===true);
     const {data:rows,error}=await sb.from('op_goals').select('id,data');if(error)throw error;
-    rows.forEach(x=>take(x.id,x.data));live=true;st(RO?'للاطلاع فقط':'محفوظ');
+    rows.forEach(x=>{if(x.id.startsWith('ver-'))return;take(x.id,x.data)});loadVers();live=true;st(RO?'للاطلاع فقط':'محفوظ');
     if(V.p==='goal'){V.p='';route(true)}else draw();
-    sb.channel('op_goals').on('postgres_changes',{event:'*',schema:'majamie',table:'op_goals'},p=>{const x=p.new;if(x&&take(x.id,x.data)&&!busy&&!/TEXTAREA|INPUT|SELECT/.test(document.activeElement?.tagName||''))draw()}).subscribe();
+    sb.channel('op_goals').on('postgres_changes',{event:'*',schema:'majamie',table:'op_goals'},p=>{const x=p.new,o=p.old;if((x?.id||o?.id||'').startsWith('ver-')){loadVers();return}if(x&&take(x.id,x.data)&&!busy&&!/TEXTAREA|INPUT|SELECT/.test(document.activeElement?.tagName||''))draw()}).subscribe();
   }catch(e){st('تعذّر الوصول إلى البيانات المحفوظة')}
 }
 /* الجاهزية حسب شروط منهاج */
@@ -295,7 +295,7 @@ function home(){const ready=GOALS.filter(g=>stage(g.id,V.k)===5).length;let ar='
 const hol=()=>{const L=HO.filter(h=>h.s>=CY[V.k].s&&h.s<=CY[V.k].e);return`<p class="hol">${L.length?L.map(h=>`<span><b>${h.n}:</b> ${span(h)}</span>`).join(''):'<span>لا تقع إجازة العيدين ولا الصيف في هذه الدورة.</span>'}${L.length?'<span>للتنبيه فقط، فعملنا مستمر طوال السنة.</span>':''}</p>`};
 const cyc=()=>`<div class="cyc">${[1,2,3].map(k=>`<button data-a="cy" data-id="${k}" aria-pressed="${k===V.k}">${CY[k].n}<small>${CY[k].p}</small></button>`).join('')}</div>`+hol();
 function goal(){const g=GB[V.g],s=G(),c=C(),a=ann(),q=cg(),n=V.st,s0=stage(V.g,V.k);
-  let h=`<button class="back" data-a="home">كل الأهداف ›</button><div class="gh"><h2>${g.id} ${esc(g.t)}</h2></div><div class="steps">${SN.map((t,i)=>`<button data-a="step" data-id="${i+1}" class="${i<s0?'done':''}"${n===i+1?' aria-current="step"':''}${i&&i>s0&&n!==i+1?' disabled':''}>${t}</button>`).join('')}</div>`;
+  let h=`<button class="back" data-a="home">كل الأهداف ›</button><div class="gh"><h2>${g.id} ${esc(g.t)}</h2>${RO?'':'<button class="lnk" data-a="greset">ابدأ هذا الهدف من جديد</button>'}</div><div class="steps">${SN.map((t,i)=>`<button data-a="step" data-id="${i+1}" class="${i<s0?'done':''}"${n===i+1?' aria-current="step"':''}${i&&i>s0&&n!==i+1?' disabled':''}>${t}</button>`).join('')}</div>`;
   if(n>1)h+=cyc();
   if(n===1)h+=`<p class="q">اختر الهدف السنوي لإدارتكم</p><p class="hint">بعد الاختيار تستطيع تعديل النص مباشرة.</p><div role="radiogroup" aria-label="الأهداف السنوية">${radio(s.a.o,s.a.s,'a')}</div>${wait()}<div class="row"><button class="btn" data-a="more"${busy?' disabled':''}>مقترحات أخرى</button><button class="btn" data-a="own">أكتب هدفي بنفسي</button></div>${remBox(remOf(V.g,"مقترح هدف سنوي"))}`;
   if(n===2)h+=`<p class="ctx"><b>الهدف السنوي:</b> ${esc(a.t)}</p>${c.g.o.length&&c.g.b!==a.t&&!busy?stale('الهدف السنوي'):''}<p class="q">اختر هدف ${CY[V.k].n}</p><p class="hint">خطوة واحدة نحو الهدف السنوي، تكتمل في أربعة أشهر.</p><div role="radiogroup" aria-label="أهداف الدورة">${radio(c.g.o,c.g.s,'g')}</div>${wait()}<div class="row"><button class="btn" data-a="more"${busy?' disabled':''}>مقترحات أخرى</button><button class="btn" data-a="own">أكتب هدفي بنفسي</button></div>`;
@@ -305,7 +305,7 @@ function goal(){const g=GB[V.g],s=G(),c=C(),a=ann(),q=cg(),n=V.st,s0=stage(V.g,V
     rs().forEach((r,i)=>{h+=`<section class="rg"><h3>${i+1}. ${esc(r.t)}</h3>${c.m.filter(m=>m.r===r.id).map(m=>`<div class="op${m.on?' sel':''}"><button class="pick" role="checkbox" aria-checked="${!!m.on}" aria-label="اختيار الوسيلة" data-a="tgm" data-id="${m.id}"></button><div class="bd">${m.tag?`<span class="tag">${TG[m.tag]}</span>`:''}<button class="tx" data-a="tgm" data-id="${m.id}">${esc(m.n||'وسيلة جديدة')}</button><span class="dx">${esc(m.d)}</span><span class="dx">${mline(m)}</span></div></div>`).join('')}<label class="f">أضف من برامج 2026<select data-prog="${r.id}"><option value="">اختر برنامجًا</option><optgroup label="برامج هذا الهدف">${g.pr.map((p,j)=>`<option value="${g.id}|${j}">${esc(p.n)}</option>`).join('')}</optgroup>${GOALS.filter(x=>x!==g).map(x=>`<optgroup label="${esc(x.t)}">${x.pr.map((p,j)=>`<option value="${x.id}|${j}">${esc(p.n)}</option>`).join('')}</optgroup>`).join('')}</select></label><div class="row" style="margin-top:6px"><button class="btn" data-a="morem" data-id="${r.id}"${busy?' disabled':''}>مقترحات أخرى</button><button class="btn" data-a="ownm" data-id="${r.id}">أكتب وسيلة بنفسي</button></div></section>`});h+=remBox(remOf(V.g).filter(x=>x.k!=='مقترح هدف سنوي'))}
   if(n===5){h+=`<div id="chk">${chk()}</div><label class="f">الهدف السنوي${ta(a.t,`a.${a.id}.t`,'big','الهدف السنوي')}</label><label class="f">وصفه${ta(a.d,`a.${a.id}.d`,'','وصف الهدف السنوي')}</label><label class="f">هدف ${CY[V.k].n}${ta(q.t,`g.${q.id}.t`,'big','هدف الدورة')}</label><label class="f">وصفه${ta(q.d,`g.${q.id}.d`,'','وصف هدف الدورة')}</label>`;
     rs().forEach((r,i)=>{h+=`<section class="res"><div class="in"><span class="num">النتيجة ${i+1}</span>${ta(r.t,`r.${r.id}.t`,'big','النتيجة')}<div class="g2 ow2"><label class="f">الصاحب${own(r)}</label><label class="f">المتابعة${sel(r.f,FR,`r.${r.id}.f`,'المتابعة')}</label></div><button class="lnk" data-a="tgr" data-id="${r.id}">إزالة النتيجة</button></div>${ms(r.id).map(m=>`<details class="m" data-d="${m.id}"${OP.has(m.id)?' open':''}><summary><b>${esc(m.n||'وسيلة جديدة')}</b><br>${mline(m)}</summary><div class="in">${meanF(m)}<button class="lnk" data-a="tgm" data-id="${m.id}">إزالة الوسيلة</button></div></details>`).join('')}<div class="in"><button class="lnk" data-a="ownm" data-id="${r.id}">إضافة وسيلة</button></div></section>`});
-    h+=`<div class="row"><button class="btn p" data-a="copy">نسخ خطة الهدف</button><button class="btn" data-a="step" data-id="3">إضافة نتيجة</button></div>`}
+    h+=`<div class="row"><button class="btn p" data-a="copy">نسخ خطة الهدف</button><button class="btn" data-a="pdf1">تصدير PDF</button><button class="btn" data-a="step" data-id="3">إضافة نتيجة</button></div>`}
   return h}
 const OP=new Set();
 /* الكتابة الذاتية الموجهة وفق دليل منهاج */
@@ -365,7 +365,11 @@ function prog(){const n=GOALS.reduce((a,g)=>a+g.pr.length,0),tot=GOALS.reduce((a
 function sum(){const k=V.k,R=GOALS.flatMap(g=>rs(g.id,k).map(r=>({...r,g:g.id}))),M=R.flatMap(r=>ms(r.id,r.g,k)),un=M.filter(m=>m.c===null||m.c==='').length,W={};R.forEach(r=>W[r.w||'بلا صاحب']=(W[r.w||'بلا صاحب']||0)+1);const O=Object.entries(W).sort((a,b)=>b[1]-a[1]),mx=O[0]?.[1]||1;
   return cyc()+`<div class="kp"><div><b>${GOALS.filter(g=>stage(g.id,k)===5).length} من 8</b><span>أهداف مكتملة</span></div><div><b>${R.length}</b><span>نتائج</span></div><div><b>${M.length}</b><span>وسائل تنفيذ</span></div><div><b>${nf(GOALS.reduce((s,g)=>s+cost(g.id,k),0))}</b><span>ريال${un?`، و${un} بلا تكلفة محددة`:''}</span></div></div>
   <h2 class="q">النتائج عند كل صاحب</h2>${O.length?O.map(([n,c])=>`<div class="ow"><span>${esc(n)}</span><i style="width:${c/mx*100}%"></i><b>${c}</b></div>`).join(''):'<p class="hint">تظهر الأسماء هنا بعد اختيار النتائج.</p>'}
-  ${year()}<h2 class="q" style="margin-top:24px">خطة ${CY[k].n}</h2>${GOALS.map(g=>{const a=ann(g.id),q=cg(g.id,k);return`<section class="res"><div class="in"><b>${g.id} ${esc(g.t)}</b>${a?`<p>${esc(a.t)}</p>`:'<p class="hint">لم يُختر هدفه السنوي.</p>'}${q?`<p class="dx"><b>هدف الدورة:</b> ${esc(q.t)}</p>`:''}${rs(g.id,k).map((r,i)=>`<p style="margin-top:8px">${i+1}. ${esc(r.t)}<br><span style="color:var(--mute);font-size:15px">${esc(r.w||'بلا صاحب')}. ${ms(r.id,g.id,k).map(m=>esc(m.n)).join('، ')||'بلا وسيلة'}</span></p>`).join('')}<button class="lnk" data-a="open" data-id="${g.id}">فتح الهدف</button></div></section>`}).join('')}<div class="row"><button class="btn p" data-a="copyall">نسخ الخطة كاملة</button></div>${remBox(remAll(),1)}`}
+  ${year()}<h2 class="q" style="margin-top:24px">خطة ${CY[k].n}</h2>${GOALS.map(g=>{const a=ann(g.id),q=cg(g.id,k);return`<section class="res"><div class="in"><b>${g.id} ${esc(g.t)}</b>${a?`<p>${esc(a.t)}</p>`:'<p class="hint">لم يُختر هدفه السنوي.</p>'}${q?`<p class="dx"><b>هدف الدورة:</b> ${esc(q.t)}</p>`:''}${rs(g.id,k).map((r,i)=>`<p style="margin-top:8px">${i+1}. ${esc(r.t)}<br><span style="color:var(--mute);font-size:15px">${esc(r.w||'بلا صاحب')}. ${ms(r.id,g.id,k).map(m=>esc(m.n)).join('، ')||'بلا وسيلة'}</span></p>`).join('')}<button class="lnk" data-a="open" data-id="${g.id}">فتح الهدف</button></div></section>`}).join('')}<div class="row"><button class="btn p" data-a="pdf">تصدير الخطة PDF</button><button class="btn" data-a="copyall">نسخ الخطة كاملة</button></div>${vers()}${remBox(remAll(),1)}`}
+function vers(){if(RO)return'';return`<section class="rg" style="margin-top:26px"><h2 class="q" style="margin-top:0">النسخ المحفوظة</h2><p class="hint">احفظ نسخة من الخطة كما هي الآن، ثم ابدأ من جديد متى شئت. وتستطيع استعادة أي نسخة لاحقًا.</p>
+  <div class="row" style="align-items:flex-end"><label class="f" style="flex:1;margin:0">اسم النسخة<input id="vname" placeholder="مثال: مسودة قبل اجتماع الإدارة"></label><button class="btn p" data-a="vsave">احفظ نسخة</button></div>
+  ${VERS.length?VERS.map(v=>`<div class="op"><div class="bd"><b>${esc(v.n||'نسخة')}</b><span class="dx">${esc(new Date(v.at).toLocaleString('ar-SA-u-ca-gregory-nu-latn',{dateStyle:'medium',timeStyle:'short'}))} · ${GOALS.filter(g=>v.s?.[g.id]?.a?.s).length} من 8 أهداف بدأت</span><div class="row" style="margin-top:6px"><button class="btn" data-a="vload" data-id="${v.id}">استعادة</button><button class="btn" data-a="vdel" data-id="${v.id}">حذف النسخة</button></div></div></div>`).join(''):'<p class="hint">لا توجد نسخ محفوظة بعد.</p>'}
+  <div class="note" style="margin-top:16px"><b>البدء من جديد</b><br>يمسح اختيارات الأهداف الثمانية كلها، ويعيد المقترحات كما كانت. تُحفظ نسخة من الخطة الحالية تلقائيًا قبل المسح.<div class="row" style="margin-top:8px"><button class="btn" data-a="reset">ابدأ الخطة من جديد</button></div></div></section>`}
 function draw(){
   const y=scrollY,ae=document.activeElement,fp=ae?.dataset?.p,ps=fp&&ae.tagName==='TEXTAREA'?[ae.selectionStart,ae.selectionEnd]:null;$('#t-goals').setAttribute('aria-current',V.p!=='sum');$('#t-sum').setAttribute('aria-current',V.p==='sum');$('#t-prog').setAttribute('aria-current',V.p==='prog');$('#t-goals').setAttribute('aria-current',V.p==='home'||V.p==='goal');
   app.innerHTML=(RO?'<div class="ro-note">حسابك للاطلاع فقط. التعديل لمن منحه مدير النظام صلاحية «الخطة التشغيلية».</div>':'')+(V.p==='home'?home():V.p==='sum'?sum():V.p==='prog'?prog():goal());
@@ -382,6 +386,19 @@ const snap=()=>{const id=V.g,o=cl(S[id]);return()=>{S[id]=o;save(id);draw()}};
 /* النسخ */
 function text(id,k){const g=GB[id],a=ann(id),q=cg(id,k);let t=`*${id} ${g.t}*\n`;if(!a)return t+'لم يُختر الهدف السنوي.\n';t+=`الهدف السنوي: ${a.t}\nوصفه: ${a.d}\n`;if(!q)return t;t+=`\n*هدف ${CY[k].n}:* ${q.t}\nوصفه: ${q.d}\n`;
   rs(id,k).forEach((r,i)=>{t+=`\n*النتيجة ${i+1}:* ${r.t}\nالصاحب: ${r.w||'لم يُحدد'}، المتابعة: ${r.f}\n`;ms(r.id,id,k).forEach(m=>t+=`- ${m.y}: ${m.n}. ${m.d}\n  التكلفة: ${m.c===null||m.c===''?'لم تُحدد':nf(m.c)+' ريال'}، ${m.i?'رئيسي':'ثانوي'}، موازنة ${m.b?'خارجية':'داخلية'}، من ${m.s} إلى ${m.e}\n  مؤشر التحقق: ${m.p}\n`)});return t}
+function pdfHTML(ids,k){const row=(a,b)=>b?`<tr><th>${a}</th><td>${esc(b)}</td></tr>`:'';
+  const body=ids.map(id=>{const g=GB[id],a=ann(id),q=cg(id,k);let h=`<section class="g"><h2>${id} ${esc(g.t)}</h2>`;
+    if(!a)return h+'<p class="mu">لم يُختر الهدف السنوي بعد.</p></section>';
+    h+=`<table class="kv">${row('الهدف السنوي',a.t)}${row('وصفه',a.d)}${q?row('هدف '+CY[k].n,q.t)+row('وصفه',q.d):''}</table>`;
+    rs(id,k).forEach((r,i)=>{h+=`<h3>النتيجة ${i+1}: ${esc(r.t)}</h3><p class="mu">الصاحب: ${esc(r.w||'لم يُحدد')} · المتابعة: ${esc(r.f)}</p>`;const M=ms(r.id,id,k);
+      h+=M.length?`<table class="m"><tr><th>الوسيلة</th><th>النوع</th><th>الوصف</th><th>التكلفة</th><th>الأهمية</th><th>الموازنة</th><th>الفترة</th><th>مؤشر التحقق</th></tr>${M.map(m=>`<tr><td><b>${esc(m.n)}</b></td><td>${m.y}</td><td>${esc(m.d)}</td><td>${m.c===null||m.c===''?'لم تُحدد':nf(m.c)}</td><td>${m.i?'رئيسي':'ثانوي'}</td><td>${m.b?'خارجي':'داخلي'}</td><td>${m.s} – ${m.e}</td><td>${esc(m.p)}</td></tr>`).join('')}</table>`:'<p class="mu">بلا وسيلة.</p>'});
+    return h+`<p class="tot">تكلفة الهدف في الدورة: ${nf(cost(id,k))} ريال</p></section>`}).join('');
+  const tot=ids.reduce((s,id)=>s+cost(id,k),0);
+  return`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>الخطة التشغيلية 2027 – ${CY[k].n}</title><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;700&display=swap"><style>@page{size:A4 landscape;margin:12mm}body{font-family:'Readex Pro',sans-serif;color:#15151c;font-size:10.5pt;-webkit-print-color-adjust:exact;print-color-adjust:exact}header{border-bottom:3px solid #b58863;padding-bottom:6px;margin-bottom:10px;display:flex;justify-content:space-between;align-items:flex-end}h1{margin:0;font-size:20pt}h2{font-size:14pt;background:#15151c;color:#fff;padding:6px 10px;margin:14px 0 8px}h3{font-size:11pt;margin:10px 0 2px;color:#7a4f2a}.g{page-break-inside:auto}.g+.g{page-break-before:always}table{width:100%;border-collapse:collapse;margin:4px 0}td,th{border:1px solid #d6d0c4;padding:4px 6px;text-align:right;vertical-align:top}.kv th{width:120px;background:#f3eee6}.m th{background:#f3eee6;font-size:9.5pt}.mu{color:#666;margin:2px 0}.tot{text-align:left;font-weight:700}</style></head><body><header><div><h1>الخطة التشغيلية 2027</h1><div>إدارة المجمعات والحلق · جمعية مدكر · ${CY[k].n} (${CY[k].p})</div></div><div>${ids.length>1?'التكلفة الكلية: '+nf(tot)+' ريال<br>':''}تاريخ التصدير: ${new Date().toLocaleDateString('en-CA')}</div></header>${body}<script>window.onload=()=>setTimeout(()=>print(),500)<\/script></body></html>`}
+function exportPDF(ids){const w=open('','_blank');if(!w){toast('اسمح بالنوافذ المنبثقة لهذه الصفحة ثم أعد المحاولة');return}w.document.open();w.document.write(pdfHTML(ids,V.k));w.document.close();toast('اختر «حفظ بصيغة PDF» من نافذة الطباعة')}
+async function saveNow(){if(RO)return toast('حسابك للاطلاع فقط');GOALS.forEach(g=>{clearTimeout(timers[g.id]);dirty.add(g.id);push(g.id)});await Promise.all(Object.values(chain));toast(dirty.size?'تعذّر حفظ بعض التعديلات، أعد المحاولة':'حُفظ التقدم')}
+async function loadVers(){const {data}=await sb.from('op_goals').select('id,data,updated_at').like('id','ver-%').order('updated_at',{ascending:false});VERS=(data||[]).map(x=>({id:x.id,...x.data}));if(V.p==='sum')draw()}
+async function saveVer(n){const id='ver-'+Date.now(),d={n,at:new Date().toISOString(),s:cl(S)};const {error}=await sb.from('op_goals').insert({id,data:d,updated_by:UID});if(error){toast('تعذّر حفظ النسخة');return false}await loadVers();return true}
 async function copy(t){try{await navigator.clipboard.writeText(t);toast('نُسخت الخطة، ألصقها حيث تريد')}catch(e){toast('لم يسمح المتصفح بالنسخ')}}
 const blankMean=r=>({id:uid(),r,y:'نشاط',n:'',d:'',c:null,i:1,b:0,p:'',s:CY[V.k].s,e:CY[V.k].e,on:true});
 /* الأحداث */
@@ -399,6 +416,15 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
     if(a==='next'&&V.st===5){const i=GOALS.findIndex(g=>g.id===V.g);return go(i<7?'#goal-'+GOALS[i+1].id.replace('.','-'):'#summary')}
     return enter(a==='step'?+id:V.st+(a==='next'?1:-1))}
   if(busy&&/^(sel|regen|more|own|morem)$/.test(a)&&a!=='sel'&&a!=='own')return;
+  if(a==='savenow')return saveNow();
+  if(a==='pdf')return exportPDF(GOALS.map(g=>g.id));if(a==='pdf1')return exportPDF([V.g]);
+  if(a==='vsave'){if(RO)return;const n=($('#vname')?.value||'').trim()||'نسخة '+new Date().toLocaleDateString('en-CA');saveNow().then(()=>saveVer(n)).then(ok=>ok&&toast('حُفظت النسخة «'+n+'»'));return}
+  if(a==='vload'){const v=VERS.find(x=>x.id===id);if(!v||RO)return;if(!confirm('استعادة النسخة «'+(v.n||'')+'»؟ ستُحفظ الخطة الحالية نسخةً تلقائيًا قبل الاستعادة.'))return;
+    saveVer('تلقائية قبل استعادة «'+(v.n||'')+'»').then(ok=>{if(!ok)return;GOALS.forEach(g=>{if(v.s?.[g.id])S[g.id]=cl(v.s[g.id]);else S[g.id]=fresh(g.id)});saveNow();draw();toast('استُعيدت النسخة')});return}
+  if(a==='vdel'){const v=VERS.find(x=>x.id===id);if(!v||RO)return;if(!confirm('حذف النسخة «'+(v.n||'')+'» نهائيًا؟'))return;sb.from('op_goals').delete().eq('id',id).then(({error})=>{if(error)toast('تعذّر الحذف');else{toast('حُذفت النسخة');loadVers()}});return}
+  if(a==='reset'){if(RO)return;if(!confirm('مسح الخطة كلها والبدء من جديد؟ ستُحفظ نسخة من الخطة الحالية أولًا، وتستطيع استعادتها من «النسخ المحفوظة».'))return;
+    saveVer('تلقائية قبل البدء من جديد').then(ok=>{if(!ok)return;GOALS.forEach(g=>S[g.id]=fresh(g.id));saveNow();V.w=null;draw();toast('بدأت الخطة من جديد، والنسخة السابقة محفوظة')});return}
+  if(a==='greset'){if(RO)return;const u=snap();S[V.g]=fresh(V.g);V.w=null;save();enter(1,true);toast('بدأ الهدف من جديد',u);return}
   if(a==='own'){if(V.st===4)return;V.w={k:V.st===1?'a':V.st===2?'g':'r',f:{v:'رفع',u:'%',f:FR[1],w:''}};err='';draw();const e=$('#writer');e?.scrollIntoView({block:'center'});e?.querySelector('[data-w=x]')?.focus();return}
   if(a==='wx'){V.w=null;draw();return}
   if(a==='wadd'){const w=V.w,o=wcompose(),s=G(),c=C();if(!o.t){toast('اكتب النص أولًا');return}
