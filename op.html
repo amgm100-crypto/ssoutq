@@ -147,6 +147,7 @@ details.m .in{padding:0 14px 14px}
 <div class="toast" id="toast" role="status" hidden><span></span><button data-a="undo">تراجع</button></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="op-data.js"></script>
+<script src="op-extra.js"></script>
 <style>.pg{border:1px solid var(--line,#d9d6cf);background:#fcfbf8;padding:14px 16px;margin:8px 0}.pg h3{margin:0 0 4px;font-size:17px}.pg .dx{font-size:13px;opacity:.8}.pg .act{margin-top:8px}.ro-note{background:#fff7e6;border:1px solid #e6c88a;padding:10px 14px;margin:12px 0}</style>
 <script>
 {
@@ -247,44 +248,33 @@ async function ask(prompt,onItem,label){
   catch(e){if(e?.code!=='aborted'&&!ctl.signal.aborted)err=e?.code==='rate_limited'?'الطلبات كثيرة الآن. انتظر قليلًا ثم أعد المحاولة.':e?.code==='not_granted'?'لم يُسمح للصفحة باستخدام Claude. وافق على الطلب عند ظهوره، أو اكتب بنفسك.':'تعذّر جلب المقترحات. أعد المحاولة.'}
   busy=null;save(at.g);draw()}
 const str=v=>typeof v==='string'?v.trim():'';
-function moreAnnual(){const s=G(),g=GB[V.g];ask(`أنت خبير تخطيط في جمعية لتحفيظ القرآن الكريم بعنيزة. ${SCOPE}
-الهدف التفصيلي: ${g.t}. برامجنا: ${g.pr.map(p=>p.n).join('، ')}.
-اقترح 5 أهداف سنوية جديدة لعام 2027 تختلف عن هذه: ${s.a.o.map(x=>x.t).join(' | ')}.
-كل هدف يبدأ بـ«أن» وينتهي بـ«في 2027»، بلا أرقام مستهدفة، غاية لا وسيلة، وأصغر من الهدف التفصيلي. والوصف يبدأ بـ«نعرف في ديسمبر أننا بلغناه إذا».${OUT('5 عناصر بالشكل {"t":"الهدف","d":"الوصف"}')}`,x=>{if(str(x.t))s.a.o.push({id:uid(),t:str(x.t),d:str(x.d)})},'يكتب Claude أهدافًا سنوية أخرى')}
+const NOMORE='عُرضت كل المقترحات الجاهزة هنا. اختر منها، أو اضغط «أكتب بنفسي» وسيساعدك النموذج على الصياغة وفق دليل منهاج.';
+function moreAnnual(){const s=G(),L=EXTRA[V.g].an.filter(x=>!s.a.o.some(o=>o.t===x.t));if(!L.length){err=NOMORE;draw();return}L.forEach(x=>s.a.o.push({id:uid(),t:x.t,d:x.d,tag:4}));err='';save();draw()}
 const approved=()=>V.k===1&&G().a.s==='a0'&&ann().t===GB[V.g].an[0].t;
 function genGoals(more){const c=C(),a=ann(),g=GB[V.g];
   if(!more){c.g={b:a.t,o:[],s:''};
     if(approved())c.g.o.push({id:'p',t:g.plan.t,d:g.plan.d,tag:1});
     else if(V.k>1&&G().a.s==='a0')c.g.o.push({id:'p',t:V.k===2?g.c2:g.c3,d:'',tag:1})}
-  const need=Math.max(3,5-c.g.o.length),end={1:'30 أبريل',2:'31 أغسطس',3:'31 ديسمبر'}[V.k];
-  const prev=[1,2].filter(k=>k<V.k&&cg(V.g,k)).map(k=>CY[k].n+': '+cg(V.g,k).t).join(' | ');
-  ask(SYS()+`برامج مناسبة لهذه الدورة: ${g.pr.filter(p=>p.cy.includes(V.k)).map(p=>p.n).join('، ')||'لا يوجد'}.
-${prev?'أهداف الدورات السابقة: '+prev+'. ابنِ عليها ولا تكررها.\n':''}اقترح ${need} أهداف متنوعة لهذه الدورة${c.g.o.length?'، تختلف عن: '+c.g.o.map(x=>x.t).join(' | '):''}.
-كل هدف يبدأ بـ«أن»، خطوة واحدة نحو الهدف السنوي تتسع لها أربعة أشهر، بلا أرقام. والوصف يبدأ بـ«نعرف في ${end} أننا حققناه إذا» ويتضمن رقمًا أو موعدًا.${OUT(need+' عناصر بالشكل {"t":"الهدف","d":"الوصف"}')}`,x=>{if(str(x.t))c.g.o.push({id:uid(),t:str(x.t),d:str(x.d)})},'يكتب Claude أهداف دورة تناسب هدفك السنوي')}
+  const L=EXTRA[V.g].g[V.k].filter(x=>!c.g.o.some(o=>o.t===x.t)),T=more?L:L.slice(0,2);
+  if(more&&!T.length){err=NOMORE;draw();return}
+  T.forEach(x=>c.g.o.push({id:uid(),t:x.t,d:x.d,tag:4}));err='';save();draw()}
 function genRes(more){const c=C(),q=cg(),g=GB[V.g];
+  let plan=false;
   if(!more){c.r={b:q.t,o:[]};c.m=[];
-    if(q.id==='p'&&V.k===1&&q.t===g.plan.t){g.plan.r.forEach((r,i)=>c.r.o.push({id:'p'+(i+1),t:r.t,w:r.w,f:r.f,on:false,tag:1}));save();draw();return}}
-  const n=more?4:6;
-  ask(SYS()+`هدف الدورة المختار: ${q.t}
-وصفه: ${q.d}
-فريق الإدارة: ${TEAM.map(t=>t.join(' – ')).join('؛ ')}.
-اقترح ${n} نتائج (Key Results) تكفي معًا لتحقيق هدف الدورة${c.r.o.length?'، تختلف عن: '+c.r.o.map(x=>x.t).join(' | '):''}.
-كل نتيجة مقيسة برقم أو نسبة أو موعد داخل الدورة، وتقيس أثرًا لا مهمة، وتذكر الوضع الحالي. لا تخترع الوضع الحالي أبدًا: اكتب مكانه [ ] مثل «من [ ]% إلى 80%». واختر صاحبًا واحدًا مناسب المسمى، ونوّع الأصحاب.${OUT(n+' عناصر بالشكل {"t":"النتيجة","w":"اسم الصاحب كما ورد","f":"كل أسبوع أو كل أسبوعين أو كل شهر"}')}`,x=>{if(str(x.t))c.r.o.push({id:uid(),t:str(x.t),w:TEAM.some(t=>t[0]===x.w)?x.w:'',f:FR.includes(x.f)?x.f:FR[1],on:false})},'يكتب Claude نتائج تقيس هدف دورتك')}
-function genMeans(only){const c=C(),g=GB[V.g];let R=rs().filter(r=>only?r.id===only:!c.m.some(m=>m.r===r.id));
-  if(!only){R=R.filter(r=>{if(r.tag&&r.id[0]==='p'&&!c.m.some(m=>m.r===r.id)){const L=g.plan.m.filter(m=>'p'+m.r===r.id);L.forEach(m=>c.m.push({id:uid(),r:r.id,y:m.y,n:m.n,d:m.d,c:m.c,i:m.i,b:m.b,p:m.p,s:m.s,e:m.e,on:L.length===1||m.i===1,tag:1}));return !L.length}return true});save()}
-  if(!R.length){draw();return}
-  const z=CY[V.k];
-  ask(SYS()+`هدف الدورة: ${cg().t}
-النتائج المطلوب لها وسائل:
-${R.map((r,i)=>(i+1)+'. '+r.t).join('\n')}
-برامجنا في 2026 المرتبطة بالهدف (التكلفة سنوية بالريال):
-${g.pr.map(p=>`- ${p.n}: ${p.d}. المسؤول ${p.o}. التكلفة ${p.c}. ${p.cy.includes(V.k)?'يناسب هذه الدورة':'أنسب لدورة أخرى'}`).join('\n')}
-برامج أخرى للإدارة: ${GOALS.filter(x=>x.id!==V.g).flatMap(x=>x.pr.map(p=>p.n)).join('، ')}.
-اقترح لكل نتيجة 3 وسائل تنفيذ مختلفة${c.m.length?'، غير: '+c.m.map(m=>m.n).join('، '):''}. ابدأ ببرامج 2026 المناسبة باسمها، وأضف وسيلة جديدة حيث لا يوجد برنامج مناسب.
-y: مشروع (يبني شيئًا جديدًا عبر مراحل) أو نشاط (ينفذ في أيام) أو إجراء (قرار أو تغيير في طريقة العمل). c: رقم تكلفة الدورة بالريال بناءً على تكلفة 2026، أو 0 إن كان بلا تكلفة، أو null إن لم تستطع تقديرها. i: 1 رئيسي أو 0 ثانوي. b: 0 داخلي أو 1 خارجي يحتاج داعمًا. p: الشاهد الذي يثبت الإنجاز. s وe داخل ${z.s} و${z.e}. k: 1 إن كانت من برامج 2026 وإلا 0.${OUT(R.length*3+' عناصر بالشكل {"r":1,"y":"مشروع","n":"الاسم","d":"وصف في سطر","c":0,"i":1,"b":0,"p":"الشاهد","s":"2027-01-17","e":"2027-04-30","k":1}')}
-وإن وجدت بين برامج 2026 المرتبطة بالهدف برنامجًا لا يخدم تخصص الجمعية فلا تقترحه، وأضف له سطرًا بالشكل {"no":"اسم البرنامج كما ورد","why":"لا يتناسب لأن..."} بسبب صريح في جملة. ولا تستبعد «يتدارسونه» و«هدى ونور» و«نور القرآن» و«سباق المعاني»، فهي معتمدة. ولا تكتب هذا السطر لبرنامج مناسب للتخصص لكنه أنسب لدورة أخرى.`,x=>{if(str(x.no)){const X=c.x=c.x||[];if(g.pr.some(p=>p.n===str(x.no))&&!X.some(y=>y.n===str(x.no)))X.push({n:str(x.no),k:'استبعده Claude من المقترحات',w:str(x.why)});return}const r=R[(+x.r||1)-1];if(!r||!str(x.n))return;const dt=v=>/^\d{4}-\d\d-\d\d$/.test(v)&&v>=z.s&&v<=z.e?v:'';
-    c.m.push({id:uid(),r:r.id,y:TY.includes(x.y)?x.y:TY[1],n:str(x.n),d:str(x.d),c:typeof x.c==='number'?x.c:null,i:x.i?1:0,b:x.b?1:0,p:str(x.p),s:dt(x.s)||z.s,e:dt(x.e)||z.e,on:false,tag:x.k?2:3})},'يختار Claude وسائل من برامج 2026 لكل نتيجة')}
-function enter(n,quiet){V.st=n;err='';const c=C();
+    if(q.id==='p'&&V.k===1&&q.t===g.plan.t){g.plan.r.forEach((r,i)=>c.r.o.push({id:'p'+(i+1),t:r.t,w:r.w,f:r.f,on:false,tag:1}));plan=true}}
+  if(!more&&plan){save();draw();return}
+  const L=EXTRA[V.g].r.filter(x=>!c.r.o.some(o=>o.t===x.t));
+  if(more&&!L.length){err=NOMORE;draw();return}
+  L.forEach(x=>c.r.o.push({id:uid(),t:x.t,w:x.w,f:x.f,on:false,tag:4}));err='';save();draw()}
+function genMeans(only){const c=C(),g=GB[V.g],z=CY[V.k];let R=rs().filter(r=>only?r.id===only:!c.m.some(m=>m.r===r.id));
+  if(!only){R=R.filter(r=>{if(r.tag&&r.id[0]==='p'&&!c.m.some(m=>m.r===r.id)){const L=g.plan.m.filter(m=>'p'+m.r===r.id);L.forEach(m=>c.m.push({id:uid(),r:r.id,y:m.y,n:m.n,d:m.d,c:m.c,i:m.i,b:m.b,p:m.p,s:m.s,e:m.e,on:L.length===1||m.i===1,tag:1}));return !L.length}return true})}
+  let added=0;
+  R.forEach(r=>{const have=c.m.filter(m=>m.r===r.id).map(m=>m.n);
+    const P=g.pr.filter(p=>String(p.cy||'').includes(V.k)&&!have.includes(p.n)).map(p=>({id:uid(),r:r.id,y:'مشروع',n:p.n,d:p.d,c:p.c??null,i:1,b:0,p:'',s:z.s,e:z.e,on:false,tag:2}));
+    const X=EXTRA[V.g].m.filter(m=>!have.includes(m.n)).map(m=>({...m,id:uid(),r:r.id,s:z.s,e:z.e,on:false,tag:4}));
+    const T=only?[...P,...X]:[...P.slice(0,2),...X.slice(0,1)];T.forEach(m=>c.m.push(m));added+=T.length});
+  err=only&&!added?NOMORE:'';save();draw()}
+function enter(n,quiet){V.st=n;err='';V.w=null;const c=C();
   if(quiet){draw();return}
   if(n===2&&!busy&&(!c.g.o.length||(c.g.b!==ann().t&&!c.g.s)))genGoals();
   else if(n===3&&!busy&&(!c.r.o.length||(c.r.b!==cg().t&&!rs().length)))genRes();
@@ -293,11 +283,11 @@ function enter(n,quiet){V.st=n;err='';const c=C();
 /* الرسم */
 const ta=(v,p,cls='',lab='')=>`<textarea rows="1" class="${cls}" data-p="${p}" aria-label="${lab}">${esc(v)}</textarea>`;
 const sel=(v,o,p,lab,e)=>`<select data-p="${p}" aria-label="${lab}">${e?`<option value="">${e}</option>`:''}${o.map(x=>{const[k,t]=Array.isArray(x)?x:[x,x];return`<option value="${esc(k)}"${String(k)===String(v)?' selected':''}>${esc(t)}</option>`}).join('')}</select>`;
-const TG={1:'من خطتكم',2:'من برامج 2026',3:'جديد'};
+const TG={1:'من خطتكم',2:'من برامج 2026',3:'جديد',4:'مقترح إضافي',5:'كتبتُه'};
 const wait=()=>busy?`<div class="wait" role="status"><i></i><span>${esc(busy.label)}${busy.n?`، وصل ${busy.n}`:''}</span><button class="lnk" data-a="stop" style="margin-inline-start:auto">إيقاف</button></div>`:err?`<p class="note">${esc(err)}</p>`:'';
 const stale=w=>`<div class="note">غيّرت ${w} بعد كتابة هذه المقترحات، فقد لا تناسبه.<div class="row" style="margin-top:6px"><button class="btn p" data-a="regen">ابنِ مقترحات جديدة</button><button class="btn" data-a="keep">أبقِ الحالية</button></div></div>`;
 function radio(list,s,path){return list.map(x=>{const on=x.id===s;return`<div class="op${on?' sel':''}"><button class="pick r" role="radio" aria-checked="${on}" aria-label="اختيار" data-a="sel" data-id="${x.id}"></button><div class="bd">${x.tag?`<span class="tag">${TG[x.tag]}</span>`:''}${on?ta(x.t,`${path}.${x.id}.t`,'big','النص')+`<label class="f">الوصف${ta(x.d,`${path}.${x.id}.d`,'','الوصف')}</label>`:`<button class="tx" data-a="sel" data-id="${x.id}">${esc(x.t)}</button><span class="dx">${esc(x.d)}</span>`}</div></div>`}).join('')}
-function meanF(m){const p=`m.${m.id}.`;return`<label class="f">اسم الوسيلة${ta(m.n,p+'n','big','اسم الوسيلة')}</label><label class="f">الوصف: ماذا؟ ولمن؟${ta(m.d,p+'d','','الوصف')}</label><div class="g2"><label class="f">النوع${sel(m.y,TY,p+'y','النوع')}</label><label class="f">التكلفة (ريال)<input inputmode="numeric" data-p="${p}c" value="${m.c??''}" placeholder="لم تُحدد"></label><label class="f">الأهمية${sel(m.i,[[1,'رئيسي'],[0,'ثانوي']],p+'i','الأهمية')}</label><label class="f">الموازنة${sel(m.b,[[0,'داخلي'],[1,'خارجي']],p+'b','الموازنة')}</label><label class="f">من<input type="date" data-p="${p}s" value="${esc(m.s)}" min="${CY[V.k].s}" max="${CY[V.k].e}"></label><label class="f">إلى<input type="date" data-p="${p}e" value="${esc(m.e)}" min="${CY[V.k].s}" max="${CY[V.k].e}"></label></div><label class="f">مؤشر التحقق${ta(m.p,p+'p','','مؤشر التحقق')}</label>`}
+function meanF(m){const p=`m.${m.id}.`;return`<p class="hint">حسب دليل منهاج: المشروع يبني شيئًا جديدًا عبر مراحل، والنشاط يُنفذ في أيام، والإجراء قرار أو تغيير في طريقة العمل. ومؤشر التحقق هو الشاهد الذي يثبت التنفيذ.</p><label class="f">اسم الوسيلة${ta(m.n,p+'n','big','اسم الوسيلة')}</label><label class="f">الوصف: ماذا؟ ولمن؟${ta(m.d,p+'d','','الوصف')}</label><div class="g2"><label class="f">النوع${sel(m.y,TY,p+'y','النوع')}</label><label class="f">التكلفة (ريال)<input inputmode="numeric" data-p="${p}c" value="${m.c??''}" placeholder="لم تُحدد"></label><label class="f">الأهمية${sel(m.i,[[1,'رئيسي'],[0,'ثانوي']],p+'i','الأهمية')}</label><label class="f">الموازنة${sel(m.b,[[0,'داخلي'],[1,'خارجي']],p+'b','الموازنة')}</label><label class="f">من<input type="date" data-p="${p}s" value="${esc(m.s)}" min="${CY[V.k].s}" max="${CY[V.k].e}"></label><label class="f">إلى<input type="date" data-p="${p}e" value="${esc(m.e)}" min="${CY[V.k].s}" max="${CY[V.k].e}"></label></div><label class="f">مؤشر التحقق${ta(m.p,p+'p','','مؤشر التحقق')}</label>`}
 const mline=m=>(clash(m)?`<span class="cl">${clash(m)}</span>`:'')+`${m.y}، ${m.c===null||m.c===''?'التكلفة لم تُحدد':nf(m.c)+' ريال'}، ${m.i?'رئيسي':'ثانوي'}`;
 function home(){const ready=GOALS.filter(g=>stage(g.id,V.k)===5).length;let ar='',h=`<p class="lead">اضغط هدفًا تفصيليًا، واختر من مقترحاته هدفًا سنويًا، ثم امضِ خطوة خطوة حتى تكتمل خطته. المكتمل في ${CY[V.k].n}: ${ready} من 8، وآخر موعد لرفعها ${CY[V.k].due}.</p>`+cyc();
   GOALS.forEach(g=>{if(g.area!==ar){ar=g.area;h+=`<h2 class="area">${esc(ar)}</h2>`}const s=stage(g.id,V.k),a=ann(g.id);
@@ -310,6 +300,7 @@ function goal(){const g=GB[V.g],s=G(),c=C(),a=ann(),q=cg(),n=V.st,s0=stage(V.g,V
   if(n===1)h+=`<p class="q">اختر الهدف السنوي لإدارتكم</p><p class="hint">بعد الاختيار تستطيع تعديل النص مباشرة.</p><div role="radiogroup" aria-label="الأهداف السنوية">${radio(s.a.o,s.a.s,'a')}</div>${wait()}<div class="row"><button class="btn" data-a="more"${busy?' disabled':''}>مقترحات أخرى</button><button class="btn" data-a="own">أكتب هدفي بنفسي</button></div>${remBox(remOf(V.g,"مقترح هدف سنوي"))}`;
   if(n===2)h+=`<p class="ctx"><b>الهدف السنوي:</b> ${esc(a.t)}</p>${c.g.o.length&&c.g.b!==a.t&&!busy?stale('الهدف السنوي'):''}<p class="q">اختر هدف ${CY[V.k].n}</p><p class="hint">خطوة واحدة نحو الهدف السنوي، تكتمل في أربعة أشهر.</p><div role="radiogroup" aria-label="أهداف الدورة">${radio(c.g.o,c.g.s,'g')}</div>${wait()}<div class="row"><button class="btn" data-a="more"${busy?' disabled':''}>مقترحات أخرى</button><button class="btn" data-a="own">أكتب هدفي بنفسي</button></div>`;
   if(n===3)h+=`<p class="ctx"><b>هدف الدورة:</b> ${esc(q.t)}</p>${c.r.o.length&&c.r.b!==q.t&&!busy?stale('هدف الدورة'):''}<p class="q">اختر من 3 إلى 5 نتائج</p><p class="hint">علامات نعرف بها آخر الدورة أننا وصلنا. عبّئ [ ] بالرقم الحالي إن عرفته.</p>${c.r.o.map(r=>`<div class="op${r.on?' sel':''}"><button class="pick" role="checkbox" aria-checked="${!!r.on}" aria-label="اختيار النتيجة" data-a="tgr" data-id="${r.id}"></button><div class="bd">${r.tag?`<span class="tag">${TG[r.tag]}</span>`:''}${r.on?ta(r.t,`r.${r.id}.t`,'big','النتيجة')+`<div class="g2 ow2"><label class="f">الصاحب${own(r)}</label><label class="f">المتابعة${sel(r.f,FR,`r.${r.id}.f`,'المتابعة')}</label></div>`:`<button class="tx" data-a="tgr" data-id="${r.id}">${esc(r.t)}</button><span class="dx">${esc(r.w||'بلا صاحب')}، ${esc(r.f)}</span>`}</div></div>`).join('')}${wait()}<div class="row"><button class="btn" data-a="more"${busy?' disabled':''}>مقترحات أخرى</button><button class="btn" data-a="own">أكتب نتيجة بنفسي</button></div>`;
+  if(V.w&&n<=3)h+=writer();
   if(n===4){h+=`<p class="q">اختر وسيلة أو أكثر لكل نتيجة</p><p class="hint">ماذا سنعمل لنصل إلى النتيجة؟ وتستطيع إضافة أي برنامج من 2026.</p>${wait()}`;
     rs().forEach((r,i)=>{h+=`<section class="rg"><h3>${i+1}. ${esc(r.t)}</h3>${c.m.filter(m=>m.r===r.id).map(m=>`<div class="op${m.on?' sel':''}"><button class="pick" role="checkbox" aria-checked="${!!m.on}" aria-label="اختيار الوسيلة" data-a="tgm" data-id="${m.id}"></button><div class="bd">${m.tag?`<span class="tag">${TG[m.tag]}</span>`:''}<button class="tx" data-a="tgm" data-id="${m.id}">${esc(m.n||'وسيلة جديدة')}</button><span class="dx">${esc(m.d)}</span><span class="dx">${mline(m)}</span></div></div>`).join('')}<label class="f">أضف من برامج 2026<select data-prog="${r.id}"><option value="">اختر برنامجًا</option><optgroup label="برامج هذا الهدف">${g.pr.map((p,j)=>`<option value="${g.id}|${j}">${esc(p.n)}</option>`).join('')}</optgroup>${GOALS.filter(x=>x!==g).map(x=>`<optgroup label="${esc(x.t)}">${x.pr.map((p,j)=>`<option value="${x.id}|${j}">${esc(p.n)}</option>`).join('')}</optgroup>`).join('')}</select></label><div class="row" style="margin-top:6px"><button class="btn" data-a="morem" data-id="${r.id}"${busy?' disabled':''}>مقترحات أخرى</button><button class="btn" data-a="ownm" data-id="${r.id}">أكتب وسيلة بنفسي</button></div></section>`});h+=remBox(remOf(V.g).filter(x=>x.k!=='مقترح هدف سنوي'))}
   if(n===5){h+=`<div id="chk">${chk()}</div><label class="f">الهدف السنوي${ta(a.t,`a.${a.id}.t`,'big','الهدف السنوي')}</label><label class="f">وصفه${ta(a.d,`a.${a.id}.d`,'','وصف الهدف السنوي')}</label><label class="f">هدف ${CY[V.k].n}${ta(q.t,`g.${q.id}.t`,'big','هدف الدورة')}</label><label class="f">وصفه${ta(q.d,`g.${q.id}.d`,'','وصف هدف الدورة')}</label>`;
@@ -317,6 +308,49 @@ function goal(){const g=GB[V.g],s=G(),c=C(),a=ann(),q=cg(),n=V.st,s0=stage(V.g,V
     h+=`<div class="row"><button class="btn p" data-a="copy">نسخ خطة الهدف</button><button class="btn" data-a="step" data-id="3">إضافة نتيجة</button></div>`}
   return h}
 const OP=new Set();
+/* الكتابة الذاتية الموجهة وفق دليل منهاج */
+const ENDS={1:'30 أبريل',2:'31 أغسطس',3:'31 ديسمبر'};
+const clean=v=>String(v||'').trim().replace(/^أن\s+/,'').replace(/\s*في\s*2027\.?$/,'').replace(/\.$/,'');
+const cleanD=v=>String(v||'').trim().replace(/^نعرف في .*? أننا (بلغناه|حققناه) إذا\s*/,'').replace(/\.$/,'');
+const hasNum=v=>/[0-9٠-٩]/.test(v);
+function wcompose(){const w=V.w,f=w.f;
+  if(w.k==='a')return{t:f.x?`أن ${clean(f.x)} في 2027`:'',d:f.y?`نعرف في ديسمبر أننا بلغناه إذا ${cleanD(f.y)}.`:''};
+  if(w.k==='g')return{t:f.x?`أن ${clean(f.x)}`:'',d:f.y?`نعرف في ${ENDS[V.k]} أننا حققناه إذا ${cleanD(f.y)}.`:''};
+  const u=f.u==='%'?'%':'',cur=(f.c||'').trim()||'[ ]',what=(f.x||'').trim();if(!what)return{t:''};
+  if(f.v==='إنجاز')return{t:`${what}${f.dt?' قبل '+dm(f.dt):''}`};
+  return{t:`${f.v} ${what} من ${cur}${u} إلى ${(f.tg||'').trim()||'…'}${u}`}}
+function wchecks(){const w=V.w,f=w.f,o=wcompose(),L=[];
+  if(w.k==='a'||w.k==='g'){
+    L.push([!!clean(f.x),'يبدأ بـ«أن» ويصف غايةً تتحقق للطلاب، لا عملًا ننفذه']);
+    L.push([!!f.x&&!hasNum(f.x),'بلا أرقام في نص الهدف (الأرقام مكانها الوصف والنتائج)']);
+    if(w.k==='a')L.push([true,'ينتهي بـ«في 2027»، ويُكتب تلقائيًا']);
+    L.push([!!cleanD(f.y),w.k==='a'?'وصف يبدأ بـ«نعرف في ديسمبر أننا بلغناه إذا»':`وصف يبدأ بـ«نعرف في ${ENDS[V.k]} أننا حققناه إذا»`]);
+    if(w.k==='g')L.push([hasNum(f.y||''),'الوصف فيه رقم أو موعد نعرف به أننا وصلنا']);
+    L.push([null,w.k==='a'?`أصغر من الهدف التفصيلي «${GB[V.g].t}»، وفي الحفظ أو التلاوة أو التجويد`:'خطوة واحدة نحو الهدف السنوي تتسع لها أربعة أشهر']);
+  }else{
+    L.push([!!(f.x||'').trim(),'تقيس أثرًا لا مهمة (مثال: «نسبة الملتزمين بالورد» لا «عقد لقاء»)']);
+    L.push([f.v==='إنجاز'?!!f.dt:hasNum(f.tg||''),f.v==='إنجاز'?'لها موعد داخل الدورة':'لها رقم مستهدف']);
+    if(f.v!=='إنجاز')L.push([!!(f.c||'').trim(),'تذكر الوضع الحالي، وإن لم تعرفه يبقى [ ] لتعبئته لاحقًا']);
+    L.push([!!f.w,'لها صاحب واحد من فريق الإدارة']);
+    L.push([true,'لها تكرار متابعة: '+(f.f||FR[1])]);
+    L.push([rs().length<5,`عدد النتائج المختارة ${rs().length}، والمسموح من 3 إلى 5`]);
+  }return L}
+function wout(){const o=wcompose(),L=wchecks();
+  return`<div class="ctx" style="margin:10px 0"><b>الصياغة النهائية:</b><br>${o.t?esc(o.t):'<span class="dx">تظهر هنا أثناء الكتابة</span>'}${o.d!==undefined?`<br><span class="dx">${o.d?esc(o.d):''}</span>`:''}</div><ul class="chk" style="list-style:none;padding:0;margin:6px 0">${L.map(([ok,t])=>`<li style="margin:3px 0">${ok===null?'◦':ok?'<b style="color:#2e7d32">✓</b>':'<b style="color:#b26a00">•</b>'} ${esc(t)}</li>`).join('')}</ul>`}
+const winp=(k,ph,pre,suf)=>`<div style="display:flex;gap:6px;align-items:flex-start">${pre?`<span style="padding-top:10px;white-space:nowrap;color:var(--goldtx)">${pre}</span>`:''}<textarea rows="2" data-w="${k}" placeholder="${esc(ph)}" style="flex:1">${esc(V.w.f[k]||'')}</textarea>${suf?`<span style="padding-top:10px;white-space:nowrap;color:var(--goldtx)">${suf}</span>`:''}</div>`;
+const wsel=(k,o)=>`<select data-w="${k}" data-wr="1">${o.map(x=>{const[v,t]=Array.isArray(x)?x:[x,x];return`<option value="${esc(v)}"${String(V.w.f[k]??'')===String(v)?' selected':''}>${esc(t)}</option>`}).join('')}</select>`;
+function writer(){const w=V.w,f=w.f,g=GB[V.g];let h=`<section id="writer" class="rg" style="border:2px solid var(--gold);padding:14px 16px;margin-top:14px"><h3 style="margin-top:0">${w.k==='a'?'اكتب الهدف السنوي بنفسك':w.k==='g'?'اكتب هدف '+CY[V.k].n+' بنفسك':'اكتب نتيجة بنفسك'}</h3>`;
+  if(w.k==='a'||w.k==='g'){
+    h+=`<p class="hint">${w.k==='a'?'الهدف السنوي في منهاج غاية نريد أن تتحقق لطلابنا في 2027، أصغر من الهدف التفصيلي وأوضح منه. اكتب ما بعد «أن» فقط، وستُكمَل الصياغة تلقائيًا.':'هدف الدورة خطوة واحدة نحو الهدف السنوي تكتمل في أربعة أشهر. اكتب ما بعد «أن» فقط.'}</p>
+    <label class="f">${w.k==='a'?'ما الذي نريد أن يتحقق لطلابنا في 2027؟':'ما الخطوة التي نريد إنجازها في هذه الدورة؟'}${winp('x',w.k==='a'?'مثال: يتقن طلاب الحلقات أحكام التجويد في تلاوتهم':'مثال: تقل أخطاء التجويد في تلاوة الطلاب','أن',w.k==='a'?'في 2027':'')}</label>
+    <label class="f">كيف نعرف أننا وصلنا؟${winp('y',w.k==='a'?'مثال: انخفضت أخطاء التجويد في الاختبارات عن أول السنة':'مثال: انخفض متوسط أخطاء التجويد في عيّنة التسميع إلى 3 في كل خمسة أسطر',w.k==='a'?'نعرف في ديسمبر أننا بلغناه إذا':`نعرف في ${ENDS[V.k]} أننا حققناه إذا`)}</label>`;
+  }else{
+    h+=`<p class="hint">النتيجة في منهاج علامة مقيسة نعرف بها آخر الدورة أننا حققنا هدفها: رقم أو نسبة أو موعد، ولها صاحب واحد وتكرار متابعة.</p>
+    <div class="g2"><label class="f">نوع النتيجة${wsel('v',[['رفع','رفع رقم أو نسبة'],['خفض','خفض رقم أو نسبة'],['إنجاز','إنجاز بموعد']])}</label>${f.v!=='إنجاز'?`<label class="f">الوحدة${wsel('u',[['%','نسبة %'],['عدد','عدد']])}</label>`:''}</div>
+    <label class="f">${f.v==='إنجاز'?'ما الذي سيُنجز؟':'ماذا نقيس؟'}${winp('x',f.v==='إنجاز'?'مثال: اعتماد دليل «وسام» التشغيلي':f.v==='خفض'?'مثال: متوسط أخطاء الطالب في كل خمسة أسطر':'مثال: نسبة الطلاب الملتزمين بورد المراجعة')}</label>
+    ${f.v==='إنجاز'?`<label class="f">الموعد<input type="date" data-w="dt" value="${esc(f.dt||'')}" min="${CY[V.k].s}" max="${CY[V.k].e}"></label>`:`<div class="g2"><label class="f">الوضع الحالي<input data-w="c" value="${esc(f.c||'')}" placeholder="اتركه فارغًا إن لم تعرفه"></label><label class="f">المستهدف آخر الدورة<input data-w="tg" value="${esc(f.tg||'')}" placeholder="مثال: 80"></label></div>`}
+    <div class="g2"><label class="f">الصاحب${wsel('w',[['','اختر صاحب النتيجة'],...TEAM.map(t=>[t[0],t[0]+' – '+t[1]])])}</label><label class="f">المتابعة${wsel('f',FR)}</label></div>`}
+  h+=`<div id="wout">${wout()}</div><div class="row"><button class="btn p" data-a="wadd">اعتمد وأضف</button><button class="btn" data-a="wx">إلغاء</button></div></section>`;return h}
 const own=r=>sel(r.w,[...TEAM.map(t=>[t[0],t[0]+' – '+t[1]]),...(r.w&&!TEAM.some(t=>t[0]===r.w)?[r.w]:[])],`r.${r.id}.w`,'الصاحب','يُسمّى لاحقًا');
 function chk(){const L=checks(),b=blanks(V.g,V.k);return`<div class="note"><b>${L.length?'بقي قبل الرفع':'مكتملة حسب شروط منهاج'}</b><br>تكلفة الدورة: ${nf(cost(V.g,V.k))} ريال${b?`. وفي ${b} من النتائج رقم حالي لم يُعبأ [ ]`:''}${L.length?`<ul class="chk">${L.map(x=>`<li>${x[1]===5?esc(x[0]):`<button data-a="step" data-id="${x[1]}">${esc(x[0])}</button>`}</li>`).join('')}</ul>`:''}</div>`}
 function year(){const pc=d=>(d/365*100).toFixed(2)+'%';return`<h2 class="q" style="margin-top:24px">إجازات 2027</h2><div class="yr" role="img" aria-label="شريط السنة والإجازات">${[1,2,3].map(k=>`<div class="yc" style="inset-inline-start:${pc(dy(CY[k].s))};width:${pc(dy(CY[k].e)-dy(CY[k].s)+1)}">${CY[k].n}</div>`).join('')}${HO.map(h=>`<i style="inset-inline-start:${pc(dy(h.s))};width:${pc(dy(h.e)-dy(h.s)+1)}"></i>`).join('')}${MN.map((m,i)=>`<em class="${i%3?'x':''}" style="inset-inline-start:${pc(dy(`2027-${String(i+1).padStart(2,'0')}-01`))}">${m}</em>`).join('')}</div><div class="hl">${HO.map(h=>`<div><b>${h.n}</b><span>${span(h)}<br><small>${h.h}هـ، ${dy(h.e)-dy(h.s)+1} يومًا</small></span></div>`).join('')}</div><p class="hint">حسب التقويم الدراسي 1448هـ، ويعود الطلاب الأحد 22 أغسطس. ويوم العيد نفسه يثبت بالرؤية. عملنا مستمر فيها، وهي هنا للتنبيه.</p>`}
@@ -365,6 +399,12 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
     if(a==='next'&&V.st===5){const i=GOALS.findIndex(g=>g.id===V.g);return go(i<7?'#goal-'+GOALS[i+1].id.replace('.','-'):'#summary')}
     return enter(a==='step'?+id:V.st+(a==='next'?1:-1))}
   if(busy&&/^(sel|regen|more|own|morem)$/.test(a)&&a!=='sel'&&a!=='own')return;
+  if(a==='own'){if(V.st===4)return;V.w={k:V.st===1?'a':V.st===2?'g':'r',f:{v:'رفع',u:'%',f:FR[1],w:''}};err='';draw();const e=$('#writer');e?.scrollIntoView({block:'center'});e?.querySelector('[data-w=x]')?.focus();return}
+  if(a==='wx'){V.w=null;draw();return}
+  if(a==='wadd'){const w=V.w,o=wcompose(),s=G(),c=C();if(!o.t){toast('اكتب النص أولًا');return}
+    if(w.k==='r'){if(rs().length>=5){toast('اخترت 5 نتائج، وهو الحد الأعلى في منهاج');return}c.r.o.push({id:uid(),t:o.t,w:w.f.w||'',f:w.f.f||FR[1],on:true,tag:5})}
+    else{const t=w.k==='a'?s.a:c.g,n=uid();t.o.push({id:n,t:o.t,d:o.d||'',tag:5});t.s=n}
+    V.w=null;save();draw();toast('أُضيف ما كتبته، وتستطيع تعديله مباشرة');return}
   const s=G(),c=C();
   if(a==='sel'){const t=V.st===1?s.a:c.g;t.s=id}
   else if(a==='tgr'){const r=find(c.r.o,id);if(V.st===5){const u=snap();r.on=false;toast('أُزيلت النتيجة',u)}else r.on=!r.on}
@@ -377,6 +417,8 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(!b
   else if(a==='ownm'){const m=blankMean(id);c.m.push(m);save();OP.add(m.id);if(V.st!==5){V.st=5;}draw();const f=app.querySelector(`[data-p="m.${m.id}.n"]`);f?.scrollIntoView({block:'center'});f?.focus();return}
   else return;
   save();draw()});
+const wIn=e=>{const t=e.target,k=t.dataset?.w;if(!k||!V.w)return true;V.w.f[k]=t.value;if(t.dataset.wr&&e.type==='change'){draw();return false}const o=$('#wout');if(o)o.innerHTML=wout();return false};
+app.addEventListener('input',e=>{if(e.target.dataset?.w)wIn(e)},true);app.addEventListener('change',e=>{if(e.target.dataset?.w)wIn(e)},true);
 app.addEventListener('toggle',e=>{const d=e.target.dataset?.d;if(d)e.target.open?OP.add(d):OP.delete(d)},true);
 app.addEventListener('input',e=>{const t=e.target,p=t.dataset.p;if(!p)return;const[k,id,f]=p.split('.'),c=C(),o=find(k==='a'?G().a.o:k==='g'?c.g.o:k==='r'?c.r.o:c.m,id);if(!o)return;
   let v=t.value;if(f==='c'){const d=v.replace(/[٠-٩]/g,x=>'٠١٢٣٤٥٦٧٨٩'.indexOf(x)).replace(/[^\d]/g,'');if(d!==v)t.value=d;v=d===''?null:+d}if(f==='i'||f==='b')v=+v;
