@@ -142,7 +142,7 @@ details.m .in{padding:0 14px 14px}
 @media(max-width:560px){.ow2{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:420px){.steps button{font-size:13px}.ow{grid-template-columns:112px minmax(0,1fr) 24px}}
 </style>
-<main class="w" id="app"><p class="lead">جارٍ تحميل خطتكم.</p></main>
+<main class="w" id="app"><p class="lead">جارٍ تحميل الخطة.</p></main>
 <div class="bar" id="bar" hidden><div class="w"><button class="btn" data-a="prev" id="b-prev">السابق</button><span id="b-msg"></span><button class="btn p" data-a="next" id="b-next">التالي</button></div></div>
 <div class="toast" id="toast" role="status" hidden><span></span><button data-a="undo">تراجع</button></div>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
@@ -283,7 +283,7 @@ function enter(n,quiet){V.st=n;err='';V.w=null;const c=C();
 /* الرسم */
 const ta=(v,p,cls='',lab='')=>`<textarea rows="1" class="${cls}" data-p="${p}" aria-label="${lab}">${esc(v)}</textarea>`;
 const sel=(v,o,p,lab,e)=>`<select data-p="${p}" aria-label="${lab}">${e?`<option value="">${e}</option>`:''}${o.map(x=>{const[k,t]=Array.isArray(x)?x:[x,x];return`<option value="${esc(k)}"${String(k)===String(v)?' selected':''}>${esc(t)}</option>`}).join('')}</select>`;
-const TG={1:'من خطتكم',2:'من برامج 2026',3:'جديد',4:'مقترح إضافي',5:'كتبتُه'};
+const TG={1:'مقترح',2:'من برامج 2026',3:'جديد',4:'مقترح إضافي',5:'كتبتُه'};
 const wait=()=>busy?`<div class="wait" role="status"><i></i><span>${esc(busy.label)}${busy.n?`، وصل ${busy.n}`:''}</span><button class="lnk" data-a="stop" style="margin-inline-start:auto">إيقاف</button></div>`:err?`<p class="note">${esc(err)}</p>`:'';
 const stale=w=>`<div class="note">غيّرت ${w} بعد كتابة هذه المقترحات، فقد لا تناسبه.<div class="row" style="margin-top:6px"><button class="btn p" data-a="regen">ابنِ مقترحات جديدة</button><button class="btn" data-a="keep">أبقِ الحالية</button></div></div>`;
 function radio(list,s,path){return list.map(x=>{const on=x.id===s;return`<div class="op${on?' sel':''}"><button class="pick r" role="radio" aria-checked="${on}" aria-label="اختيار" data-a="sel" data-id="${x.id}"></button><div class="bd">${x.tag?`<span class="tag">${TG[x.tag]}</span>`:''}${on?ta(x.t,`${path}.${x.id}.t`,'big','النص')+`<label class="f">الوصف${ta(x.d,`${path}.${x.id}.d`,'','الوصف')}</label>`:`<button class="tx" data-a="sel" data-id="${x.id}">${esc(x.t)}</button><span class="dx">${esc(x.d)}</span>`}</div></div>`}).join('')}
