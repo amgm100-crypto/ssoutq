@@ -737,6 +737,9 @@ const isDept=()=>me()?.role==='dept';
 const PERMS=[['plans','الخطط','اعتماد خطط المجمعات أو إعادتها'],['accounts','الحسابات','إدارة حسابات المجمعات والأقسام'],['wisam','وسام','تحديث الإحصائيات أو رفع ملفها'],['events','المواعيد والزيارات','إضافتها وتعديلها لأي جهة'],['meetings','الاجتماعات والمحاضر','إضافة المحاضر ومتابعة كل القرارات'],['reports','التقارير','تقارير كل المجمعات'],['competition','مسابقة الملك سلمان','إدارة اللجان والمتسابقين والمحكّمين والنتائج'],['oplan','الخطة التشغيلية','بناء خطة الإدارة في منهاج وتعديلها (الاطلاع متاح لكل الأقسام)'],['settings','الإعدادات','التقويم الدراسي والهوية']];
 const can=p=>isAdmin()||!!me()?.perms?.[p];
 const isCx=()=>me()?.role==='complex';
+const CXP=[['requests','الطلبات','الطلبات الإلكترونية للمجمع'],['myplan','خطتي','الخطة الفصلية ومتابعتها'],['evidence','الشواهد','رفع الشواهد واستعراضها'],['wisam','وسام','إحصائيات وسام'],['kc','مسابقة الملك سلمان','صفحة المسابقة'],['visits','الزيارات','الزيارات الإشرافية'],['meetings','الاجتماعات','الاجتماعات والمحاضر'],['reports','التقرير','تقرير المجمع']];
+const cxOn=(k,u)=>(u||me())?.perms?.['cx_'+k]!==false;
+const CXV={plan:'myplan',req:'requests',reqnew:'requests',meeting:'meetings'};
 const canVisit=()=>can('events')||(isDept()&&!!S.departments.find(d=>d.id===me().deptId)?.visits);
 const SUBS=[['manager','مدير المجمع','m'],['assistant','مساعد مدير المجمع','a'],['secretary','سكرتير المجمع','s'],['leader','رائد الخدمات','r']];
 const subLabel=u=>(SUBS.find(x=>x[0]===u.sub)||SUBS[3])[1];
@@ -814,7 +817,7 @@ function toggleNav(on){document.body.classList.toggle('nav-open',on)}
 function navItems(){return isAdmin()
   ?[['today','اليوم',I.today],['requests','الطلبات',I.form],['plans','الخطط',I.plans],['oplan','الخطة التشغيلية',I.rep],['wisam','وسام',I.star],['kc','مسابقة الملك سلمان',I.trophy],['events','المواعيد',I.cal],['visits','الزيارات',I.visit],['complexes','الحسابات',I.cx],['meetings','الاجتماعات',I.meet],['evidence','الشواهد',I.files],['reports','التقارير',I.rep],['settings','الإعدادات',I.set]]
   :isDept()?[['today','اليوم',I.today],['requests','الطلبات',I.form]].concat(can('plans')?[['plans','الخطط',I.plans]]:[],[['oplan','الخطة التشغيلية',I.rep]],can('wisam')?[['wisam','وسام',I.star]]:[],can('competition')?[['kc','مسابقة الملك سلمان',I.trophy]]:[],[['events',can('events')?'المواعيد':'مواعيد القسم',I.cal]],canVisit()?[['visits','الزيارات',I.visit]]:[],can('accounts')?[['complexes','الحسابات',I.cx]]:[],can('meetings')?[['meetings','الاجتماعات',I.meet]]:[],(can('reports')||can('plans'))?[['evidence','الشواهد',I.files]]:[],can('reports')?[['reports','التقارير',I.rep]]:[],can('settings')?[['settings','الإعدادات',I.set]]:[])
-  :[['home','الرئيسية',I.today],['requests','الطلبات',I.form],['myplan','خطتي',I.plans],['evidence','الشواهد',I.files],['wisam','وسام',I.star],['kc','مسابقة الملك سلمان',I.trophy],['visits','الزيارات',I.visit],['meetings','الاجتماعات',I.meet],['reports','التقرير',I.rep]]}
+  :[['home','الرئيسية',I.today],['requests','الطلبات',I.form],['myplan','خطتي',I.plans],['evidence','الشواهد',I.files],['wisam','وسام',I.star],['kc','مسابقة الملك سلمان',I.trophy],['visits','الزيارات',I.visit],['meetings','الاجتماعات',I.meet],['reports','التقرير',I.rep]].filter(([k])=>k==='home'||cxOn(k))}
 
 function demoBar(){return ''}
 function demoAs(){}
@@ -823,6 +826,7 @@ function render(){
   if(!u){$('#app').innerHTML=demoBar()+loginView();bindLogin();return}
   if(u.mustChange){$('#app').innerHTML=demoBar()+pwChangeView(u);return}
   if(!R.v)R.v=wideView()?'today':'home';
+  if(isCx()&&R.v!=='home'&&!cxOn(CXV[R.v]||R.v)){R={v:'home',arg:{}}}
   const items=navItems();
   const navBtns=items.map(([k,l,ic])=>`<button class="${R.v===k||(R.v==='plan'&&k===(can('plans')?'plans':'myplan'))||(R.v==='meeting'&&k==='meetings')||((R.v==='req'||R.v==='reqnew')&&k==='requests')?'on':''}" onclick="go('${k}')">${ic}<span>${l}${k==='requests'&&reqInbox().length?` <em class="nbadge">${reqInbox().length}</em>`:''}</span></button>`).join('');
   $('#app').innerHTML=demoBar()+`
@@ -1302,11 +1306,11 @@ function editComplex(id){
    <div class="logo-edit"><span id="clogo">${id?cxLogo(id,56):''}</span><label class="btn sm" for="clf">${c.logo?'تغيير الشعار':'رفع شعار المجمع'}</label><input id="clf" type="file" accept="image/*" class="hidden"><button type="button" class="btn sm danger ${c.logo?'':'hidden'}" id="clr">إزالة الشعار</button><span class="small muted">إن لم يكن للمجمع شعار يظهر الحرف الأول من اسمه</span></div>
    <div class="grid2"><div class="field"><label for="cn">اسم المجمع</label><input id="cn" value="${esc(c.name)}"></div>
    <div class="field"><label for="cp">جوال المجمع</label><input id="cp" dir="ltr" value="${esc(c.phone)}"></div></div>
-   <div class="acc-sec"><h4>حساب مدير المجمع${id&&!um?' <span class="chip bad">لم يُنشأ بعد</span>':''}</h4><div class="grid3">
+   <div class="acc-sec"><h4>حساب مدير المجمع${id&&!um?' <span class="chip bad">لم يُنشأ بعد</span>':''}${um?` <button type="button" class="btn sm" style="margin-inline-start:8px" onclick="cxPerms('${um.id}','${id}')">الصلاحيات${CXP.some(x=>!cxOn(x[0],um))?' <span class="chip gold">مخصّصة</span>':''}</button>`:''}</h4><div class="grid3">
     <div class="field"><label for="an">الاسم</label><input id="an" value="${esc((um&&um.name)||c.manager||'')}"></div>
     <div class="field"><label for="au">اسم المستخدم</label><input id="au" dir="ltr" value="${esc(um?.username||'m'+n)}"></div>
     <div class="field"><label for="aw">${um?'كلمة مرور جديدة':'كلمة المرور'}</label><input id="aw" dir="ltr" value="${um?'':'123456'}" placeholder="${um?'اتركها فارغة للإبقاء':''}"></div></div></div>
-   ${id?`<div class="acc-sec"><h4>حسابات أخرى للمجمع</h4>${others.length?others.map(u=>`<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0"><span><b>${esc(userName(u)||'—')}</b> <span class="small muted">· ${esc(subLabel(u))} · <span dir="ltr">${esc(u.username)}</span></span></span><button type="button" class="btn sm danger" onclick="delUser('${u.id}','${id}')">حذف الحساب</button></div>`).join(''):'<p class="small muted" style="margin:0 0 8px">لا حسابات أخرى</p>'}
+   ${id?`<div class="acc-sec"><h4>حسابات أخرى للمجمع</h4>${others.length?others.map(u=>`<div class="row" style="justify-content:space-between;border-bottom:1px solid var(--line);padding:6px 0"><span><b>${esc(userName(u)||'—')}</b> <span class="small muted">· ${esc(subLabel(u))} · <span dir="ltr">${esc(u.username)}</span></span></span><span class="row" style="gap:6px"><button type="button" class="btn sm" onclick="cxPerms('${u.id}','${id}')">الصلاحيات${CXP.some(x=>!cxOn(x[0],u))?' <span class="chip gold">مخصّصة</span>':''}</button><button type="button" class="btn sm danger" onclick="delUser('${u.id}','${id}')">حذف الحساب</button></span></div>`).join(''):'<p class="small muted" style="margin:0 0 8px">لا حسابات أخرى</p>'}
     <button type="button" class="btn sm" style="margin:8px 0" onclick="addCxAccount('${id}')">${I.plus}إضافة حساب للمجمع</button></div>`:''}`,
   [[id?'حفظ':'إضافة المجمع وحساب مديره','pri',async()=>{
     const name=$('#cn').value.trim(),mn=$('#an').value.trim(),un=$('#au').value.trim().toLowerCase(),pw=$('#aw').value;
@@ -1338,6 +1342,12 @@ function addCxAccount(cid){const c=S.complexes.find(x=>x.id===cid);
     await q(sb.rpc('admin_create_user',{p_username:un,p_password:pw,p_role:'complex',p_sub:$('#xt').value,p_complex:cid,p_dept:null,p_name:nm,p_perms:{}}));
     await refresh();const u=S.users.find(x=>x.username===un);if(u)try{await q(sb.rpc('admin_set_must_change',{p_user:u.id,p_val:$('#xf').checked}))}catch(e){}
     toast('أُضيف الحساب');await refresh();editComplex(cid);return false}]],true)}
+function cxPerms(uid,cid){const u=S.users.find(x=>x.id===uid);if(!u)return;
+  modal('صلاحيات الحساب – '+esc(userName(u)||u.username),`<p class="small muted" style="margin-top:0">${esc(subLabel(u))} · ${esc(cxName(cid))} · <span dir="ltr">${esc(u.username)}</span><br>أوقف ما لا تريد أن يظهر لصاحب هذا الحساب. الصفحة الرئيسية تظهر دائمًا.</p>
+   <div class="perm-list">${CXP.map(([k,l,dsc])=>`<label class="perm"><span><b>${l}</b><small>${dsc}</small></span><input type="checkbox" class="sw" data-cxp="${k}" ${cxOn(k,u)?'checked':''}></label>`).join('')}</div>`,
+  [['حفظ الصلاحيات','pri',async()=>{const perms={};document.querySelectorAll('[data-cxp]').forEach(i=>{if(!i.checked)perms['cx_'+i.dataset.cxp]=false});
+    try{await q(sb.rpc('admin_set_cx_perms',{p_user:uid,p_perms:perms}))}catch(e){const m=errMsg(e);toast(/admin_set_cx_perms|function|schema cache/i.test(m)?'ميزة صلاحيات المجمعات تحتاج تفعيلها في قاعدة البيانات أولًا':m);return false}
+    toast('حُفظت الصلاحيات');await refresh();editComplex(cid);return false}]],true)}
 function delUser(uid,cid){const u=S.users.find(x=>x.id===uid);if(!u)return;
   ask('حذف الحساب',`سيُحذف حساب «${userName(u)||u.username}» ولن يستطيع صاحبه الدخول. بيانات المجمع وخططه لا تتأثر.`,'حذف',async()=>{await q(sb.rpc('admin_delete_user',{p_user:uid}));toast('حُذف الحساب');await refresh();if(cid)editComplex(cid)})}
 function logoData(file){return new Promise((res,rej)=>{const r=new FileReader();r.onload=()=>{const img=new Image();img.onload=()=>{const k=Math.min(1,320/Math.max(img.width,img.height));const c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);res(c.toDataURL('image/webp',.85))};img.onerror=rej;img.src=r.result};r.onerror=rej;r.readAsDataURL(file)})}
@@ -1570,15 +1580,15 @@ function vHome(a){
   const s=t?planStats(cid,t.id):null;
   const evToday=eventsOn(d);const evSoon=S.events.concat(visitItems()).filter(e=>e.start>d&&e.start<=wkEnd&&evVisible(e)).sort((a,b)=>a.start.localeCompare(b.start));
   let banner='';
-  if(t){if(st==='none'||st==='draft')banner=`<div class="banner pri"><div class="txt"><b>خطة ${esc(t.name)} لم تُرفع بعد</b>أضف البرامج ثم ارفعها لرئيس القسم.</div><button class="btn sm pri" onclick="go('myplan')">فتح الخطة</button></div>`;
+  if(t&&cxOn('myplan')){if(st==='none'||st==='draft')banner=`<div class="banner pri"><div class="txt"><b>خطة ${esc(t.name)} لم تُرفع بعد</b>أضف البرامج ثم ارفعها لرئيس القسم.</div><button class="btn sm pri" onclick="go('myplan')">فتح الخطة</button></div>`;
    else if(st==='returned')banner=`<div class="banner bad"><div class="txt"><b>أُعيدت خطتك للتعديل</b>${esc(p.note)}</div><button class="btn sm pri" onclick="go('myplan')">تعديل الخطة</button></div>`;}
   return viewTabs('home')+dayHero(d,false)+banner+`<div class="cols"><div>
    <section class="panel"><h3>برامج اليوم</h3>${evToday.map(eventCard).join('')}${today.map(x=>progCard(x)).join('')||(evToday.length?'':'<div class="empty">لا برامج اليوم</div>')}</section>
    <section class="panel"><h3>خلال الأيام السبعة القادمة</h3>${evSoon.map(eventCard).join('')}${soon.map(x=>progCard(x)).join('')||(evSoon.length?'':'<div class="empty">لا برامج قادمة هذا الأسبوع</div>')}</section>
    ${late.length?`<section class="panel"><h3>بانتظار رفع الشاهد (${late.length})</h3>${late.map(x=>progCard(x)).join('')}</section>`:''}
   </div><aside>
-   ${s?`<section class="panel"><h3>إنجاز الفصل</h3><div class="row" style="margin-bottom:8px"><div class="bar" style="flex:1"><i style="width:${s.pct}%"></i></div><b>${s.pct}%</b></div><div class="row"><span class="chip ok">منفّذ ${s.done}</span><span class="chip">من ${s.total}</span><span class="chip ${PLAN_ST[st][1]}">${PLAN_ST[st][0]}</span></div></section>`:''}
-   <section class="panel"><h3>مهام من الاجتماعات</h3>${decs.map(o=>decRow(o.m,o.x,true)).join('')||'<div class="empty">لا مهام مفتوحة</div>'}</section>
+   ${s&&cxOn('myplan')?`<section class="panel"><h3>إنجاز الفصل</h3><div class="row" style="margin-bottom:8px"><div class="bar" style="flex:1"><i style="width:${s.pct}%"></i></div><b>${s.pct}%</b></div><div class="row"><span class="chip ok">منفّذ ${s.done}</span><span class="chip">من ${s.total}</span><span class="chip ${PLAN_ST[st][1]}">${PLAN_ST[st][0]}</span></div></section>`:''}
+   ${cxOn('meetings')?`<section class="panel"><h3>مهام من الاجتماعات</h3>${decs.map(o=>decRow(o.m,o.x,true)).join('')||'<div class="empty">لا مهام مفتوحة</div>'}</section>`:''}
   </aside></div>`;
 }
 
