@@ -670,6 +670,11 @@ td{border-bottom-color:var(--line)}
 .cal-hint{margin:0 0 10px;font-size:13px;color:var(--muted)}
 .big-add{width:100%;justify-content:center;min-height:48px;font-size:15px;margin-top:12px;gap:8px}.big-add svg{width:20px;height:20px}
 @media(max-width:480px){.top-in>.cxl,.top-in>.cxi,.top-in>[class^=cx]{display:none}.top-in .btn span{display:none}}
+.term-box{border:1px solid var(--line);border-radius:var(--r-m);padding:12px 14px;margin-bottom:10px;background:var(--surface)}
+.term-h{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;margin-bottom:10px}
+.term-ctl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.term-ctl .perm{margin:0}.term-ctl select{border:1px solid var(--line);background:var(--surface2);padding:6px 8px;border-radius:var(--r-s);font:inherit;max-width:130px}
+@media(max-width:760px){.term-ctl{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -719,7 +724,7 @@ async function loadAll(){
   S.departments=deps.map(d=>({id:d.id,name:d.name,visits:d.visits,system:d.is_system,sort:d.sort,rk:d.rk||''}));
   S.complexes=cxs.map(c=>({id:c.id,name:c.name,leader:c.leader,manager:c.manager,phone:c.phone,logo:c.logo}));
   S.users=profs.map(u=>({id:u.id,mustChange:!!u.must_change,username:u.username,role:u.role,sub:u.sub,complexId:u.complex_id,deptId:u.dept_id,name:u.name,perms:u.perms||{}}));
-  S.terms=terms.map(t=>({id:t.id,name:t.name,start:t.start_date,end:t.end_date,active:t.active,breaks:t.breaks||[]}));
+  S.terms=terms.map(t=>({id:t.id,name:t.name,start:t.start_date,end:t.end_date,active:t.active,breaks:t.breaks||[],planOpen:t.plan_open!==false,evOpen:t.ev_open!==false,upcoming:!!t.upcoming}));
   S.plans=plans.map(p=>({id:p.id,complexId:p.complex_id,termId:p.term_id,status:p.status,note:p.note}));
   S.programs=progs.map(p=>({id:p.id,complexId:p.complex_id,termId:p.term_id,title:p.title,category:p.category,stage:p.stage,kind:p.kind,desc:p.descr,goal:p.goal,benef:p.benef??'',start:p.start_date,end:p.end_date,status:p.status,reason:p.reason,note:p.note}));
   S.evidence=evs.map(e=>({id:e.id,programId:e.program_id,complexId:e.complex_id,name:e.name,type:e.type,path:e.path,caption:e.caption,at:(e.created_at||'').slice(0,10)}));
@@ -745,7 +750,7 @@ const uid=()=>crypto.randomUUID?crypto.randomUUID():'x'+Math.random().toString(3
 function busy(on){let b=$('#busy');if(on){if(!b){b=document.createElement('div');b.id='busy';b.innerHTML='<i></i>';document.body.appendChild(b)}}else b?.remove()}
 const isAdmin=()=>me()?.role==='admin';
 const isDept=()=>me()?.role==='dept';
-const PERMS=[['plans','الخطط','اعتماد خطط المجمعات أو إعادتها'],['accounts','الحسابات','إدارة حسابات المجمعات والأقسام'],['wisam','وسام','تحديث الإحصائيات أو رفع ملفها'],['events','المواعيد والزيارات','إضافتها وتعديلها لأي جهة'],['meetings','الاجتماعات والمحاضر','إضافة المحاضر ومتابعة كل القرارات'],['reports','التقارير','تقارير كل المجمعات'],['competition','مسابقة الملك سلمان','إدارة اللجان والمتسابقين والمحكّمين والنتائج'],['oplan','الخطة التشغيلية','بناء خطة الإدارة في منهاج وتعديلها (الاطلاع متاح لكل الأقسام)'],['settings','الإعدادات','التقويم الدراسي والهوية']];
+const PERMS=[['plans','الخطط','اعتماد خطط المجمعات أو إعادتها'],['accounts','الحسابات','إدارة حسابات المجمعات والأقسام'],['wisam','وسام','تحديث الإحصائيات أو رفع ملفها'],['events','المواعيد والزيارات','إضافتها وتعديلها لأي جهة'],['meetings','الاجتماعات والمحاضر','إضافة المحاضر ومتابعة كل القرارات'],['reports','التقارير','تقارير كل المجمعات'],['competition','مسابقة الملك سلمان','إدارة اللجان والمتسابقين والمحكّمين والنتائج'],['deptprog','برامج القسم','إضافة برامج القسم من التقويم بالضغط على اليوم'],['oplan','الخطة التشغيلية','بناء خطة الإدارة في منهاج وتعديلها (الاطلاع متاح لكل الأقسام)'],['settings','الإعدادات','التقويم الدراسي والهوية']];
 const can=p=>isAdmin()||!!me()?.perms?.[p];
 const isCx=()=>me()?.role==='complex';
 const CXP=[['requests','الطلبات','الطلبات الإلكترونية للمجمع'],['myplan','خطتي','الخطة الفصلية ومتابعتها'],['evidence','الشواهد','رفع الشواهد واستعراضها'],['wisam','وسام','إحصائيات وسام'],['kc','مسابقة الملك سلمان','صفحة المسابقة'],['visits','الزيارات','الزيارات الإشرافية'],['meetings','الاجتماعات','الاجتماعات والمحاضر'],['reports','التقرير','تقرير المجمع']];
@@ -759,7 +764,7 @@ const wideView=()=>isAdmin()||isDept();
 const myDept=()=>me()?.deptId||S.departments.find(d=>d.system&&d.sort===0)?.id;
 const deptName=id=>S.departments.find(d=>d.id===id)?.name||'—';
 const evVisible=e=>wideView()||!e.complexIds.length||e.complexIds.includes(me().complexId);
-const canEditEvent=e=>can('events')||(isDept()&&e.deptId===me().deptId);
+const canEditEvent=e=>can('events')||(isDept()&&can('deptprog')&&e.deptId===me().deptId);
 function visitItems(){return (S.visits||[]).map(v=>({id:v.id,isVisit:true,deptId:v.deptId,title:'زيارة '+deptName(v.deptId)+(wideView()?' – '+cxName(v.complexId).replace('مجمع ',''):''),type:'زيارة',start:v.date,end:v.date,complexIds:[v.complexId]}))}
 function eventsOn(d,cf){return S.events.concat(visitItems()).filter(e=>e.start<=d&&e.end>=d&&evVisible(e)&&(!cf||!e.complexIds.length||e.complexIds.includes(cf)))}
 const evTargets=e=>!e.complexIds.length?'جميع المجمعات':e.complexIds.length<=2?e.complexIds.map(cxName).join('، '):e.complexIds.length+' مجمعات';
@@ -769,6 +774,11 @@ function cxLogo(cid,size){const c=S.complexes.find(x=>x.id===cid);const h=size||
   return `<span class="cxl mono" style="width:${Math.round(h*1.4)}px;height:${h}px;font-size:${Math.round(h*.5)}px" title="${esc(c?c.name:'')}">${esc(n.slice(0,1))}</span>`}
 const cxName=id=>S.complexes.find(c=>c.id===id)?.name||'—';
 const activeTerm=()=>S.terms.find(t=>t.active)||S.terms[0];
+const termById=id=>S.terms.find(t=>t.id===id);
+const planOpen=tid=>termById(tid)?.planOpen!==false;
+const evOpen=tid=>termById(tid)?.evOpen!==false;
+const canDeptProg=()=>can('events')||can('deptprog');
+const cxTerms=cid=>S.terms.filter(t=>t.active||t.upcoming||S.programs.some(p=>p.termId===t.id&&p.complexId===cid));
 const termOf=d=>S.terms.find(t=>d>=t.start&&d<=t.end);
 function week0(term){const s=pd(term.start);s.setDate(s.getDate()-((s.getDay()+1)%7));return s}
 function rawWeek(term,d){return Math.floor((pd(d)-week0(term))/864e5/7)+1}
@@ -926,7 +936,7 @@ function calView(a,route,scope){
   const lead=(pd(st).getDay()+1)%7;for(let i=0;i<lead;i++)cells+='<div class="cal-d out"></div>';
   for(let d=st;d<=en;d=addDays(d,1)){
     const ps=onDay(d);const es=evDay(d);evCount+=es.length;const wd=pd(d).getDay();const tot=ps.length+es.length;const shown=Math.max(0,3-es.length);
-    cells+=`<button class="cal-d ${d===t?'today':''} ${d===sel?'sel':''} ${wd===5?'we':''}" onclick="go('${route}',${arg({d})});${admin?'':`cxDay('${d}')`}" aria-label="${dayName(d)} ${hijri(d)}، ${tot} برنامج وموعد">
+    cells+=`<button class="cal-d ${d===t?'today':''} ${d===sel?'sel':''} ${wd===5?'we':''}" onclick="go('${route}',${arg({d})});${admin?(canDeptProg()?`deptDay('${d}')`:''):`cxDay('${d}')`}" aria-label="${dayName(d)} ${hijri(d)}، ${tot} برنامج وموعد">
       <div class="cal-top"><span class="cal-h">${hParts(d).day}</span><span class="cal-g">${fGd.format(pd(d))}</span></div>
       ${es.slice(0,3).map(e=>`<span class="cal-t evt">${esc(e.title)}</span>`).join('')}${ps.slice(0,shown).map(p=>`<span class="cal-t ${progState(p).c}">${esc(admin&&!cf?cxName(p.complexId).replace('مجمع ',''):p.title)}</span>`).join('')}${tot>3?`<span class="cal-more">و${tot-Math.min(3,es.length)-Math.min(shown,ps.length)} أخرى</span>`:''}
       ${tot?`<span class="cal-n">${tot}</span>`:''}</button>`;
@@ -942,12 +952,16 @@ function calView(a,route,scope){
     <div class="row" style="margin-bottom:12px;justify-content:space-between">
      ${admin?`<select aria-label="تصفية حسب المجمع" onchange="go('${route}',Object.assign(${arg({d:sel})},{cx:this.value}))" style="border:1px solid var(--line);background:var(--surface2);padding:7px 10px;min-height:38px;max-width:100%"><option value="">كل المجمعات</option>${S.complexes.map(c=>`<option value="${c.id}" ${c.id===cf?'selected':''}>${esc(c.name)}</option>`).join('')}</select>`:'<span></span>'}
      <span class="row"><span class="chip">${pool.length} برنامجاً</span><span class="chip gold">${evCount?S.events.filter(e=>e.end>=st&&e.start<=en&&evVisible(e)&&(!cf||!e.complexIds.length||e.complexIds.includes(cf))).length:0} موعد قسم</span><button class="btn sm" onclick="go('${route}',${arg({d:t})})">اليوم</button></span></div>
-    ${admin?'':`<p class="cal-hint">اضغط على أي يوم لعرض برامجه${cxOn('myplan')?' أو إضافة برنامج فيه':''}</p>`}
+    ${admin?(canDeptProg()?'<p class="cal-hint">اضغط على أي يوم لإضافة برنامج للقسم فيه</p>':''):`<p class="cal-hint">اضغط على أي يوم لعرض برامجه${cxOn('myplan')?' أو إضافة برنامج فيه':''}</p>`}
     <div style="overflow-x:auto"><div class="cal">${cells}</div></div>
     <div class="cal-legend"><span><i style="background:var(--primary)"></i>مجدول أو يُنفّذ</span><span><i style="background:var(--ok)"></i>منفّذ</span><span><i style="background:var(--warn)"></i>بانتظار الشاهد</span><span><i style="background:var(--bad)"></i>لم يُنفّذ</span><span><i style="background:var(--gold)"></i>موعد قسم</span></div></section>
-  <section class="panel"><div class="panel-h"><h3>${dayName(sel)} ${hijri(sel)}</h3><span class="row" style="gap:8px"><span class="small muted">${greg(sel)}م${term?' – '+wkLabel(term,sel):''}</span>${!admin&&term&&cxOn('myplan')?`<button class="btn sm pri" onclick="cxAddProg('${sel}')">${I.plus}إضافة برنامج</button>`:''}</span></div>
+  <section class="panel"><div class="panel-h"><h3>${dayName(sel)} ${hijri(sel)}</h3><span class="row" style="gap:8px"><span class="small muted">${greg(sel)}م${term?' – '+wkLabel(term,sel):''}</span>${!admin&&term&&term.planOpen&&cxOn('myplan')?`<button class="btn sm pri" onclick="cxAddProg('${sel}')">${I.plus}إضافة برنامج</button>`:''}${admin&&canDeptProg()?`<button class="btn sm pri" onclick="editEvent(null,'${sel}')">${I.plus}برنامج للقسم</button>`:''}</span></div>
    ${selEv.map(eventCard).join('')}${list||(selEv.length?'':'<div class="empty"><b>لا برامج في هذا اليوم</b>اختر يوماً آخر من التقويم</div>')}</section>`;
 }
+function deptDay(d){const es=eventsOn(d);const n=S.programs.filter(p=>p.start<=d&&p.end>=d&&planOf(p.complexId,p.termId)?.status!=='draft').length;
+  modal(`${dayName(d)} ${hijri(d)}`,`<p class="small muted" style="margin-top:0">${greg(d)}م${termOf(d)?' · '+wkLabel(termOf(d),d):''}${n?` · ${n} برنامجًا للمجمعات (تحت التقويم)`:''}</p>
+   ${es.map(eventCard).join('')||'<div class="empty" style="padding:14px"><b>لا برامج أقسام في هذا اليوم</b></div>'}
+   <button class="btn pri big-add" onclick="closeModal();editEvent(null,'${d}')">${I.plus}إضافة برنامج للقسم في هذا اليوم</button>`,[])}
 function eventCard(e){
   return `<div class="prog evt" onclick="${e.isVisit?'openVisit':'openEvent'}('${e.id}')" role="button" tabindex="0"><span class="dot"></span><div class="prog-b">
     <div class="prog-t">${esc(e.title)}</div>
@@ -964,8 +978,8 @@ function openEvent(id){
    ${e.stage?`<dt>المرحلة</dt><dd>${esc(e.stage)}</dd>`:''}${e.kind?`<dt>فردي أو جماعي</dt><dd>${esc(e.kind)}</dd>`:''}${e.benef?`<dt>المستفيدون</dt><dd>${esc(e.benef)}</dd>`:''}
    ${e.desc?`<dt>الوصف</dt><dd style="white-space:pre-line">${esc(e.desc)}</dd>`:''}${e.goal?`<dt>الأهداف</dt><dd style="white-space:pre-line">${esc(e.goal)}</dd>`:''}</dl>`,btns);
 }
-function editEvent(id){
-  const e=id?S.events.find(x=>x.id===id):{deptId:myDept(),title:'',type:'برنامج',start:todayISO(),end:'',complexIds:[],desc:'',stage:'',kind:'',benef:'',goal:''};
+function editEvent(id,d0){
+  const e=id?S.events.find(x=>x.id===id):{deptId:myDept(),title:'',type:'برنامج',start:d0||todayISO(),end:'',complexIds:[],desc:'',stage:'',kind:'',benef:'',goal:''};
   const req='<span style="color:var(--bad)"> *</span>';
   modal(id?'تعديل الموعد':'إضافة موعد',`
    ${can('events')?`<div class="field"><label for="ed">الجهة</label><select id="ed">${S.departments.map(d=>`<option value="${d.id}" ${d.id===e.deptId?'selected':''}>${esc(d.name)}</option>`).join('')}</select></div>`:`<p class="small muted" style="margin-top:0">الجهة: <b>${esc(deptName(e.deptId))}</b></p>`}
@@ -996,7 +1010,7 @@ function vEvents(a){
   const f=a.f||(can('events')?'all':myDept());const t=todayISO();
   const list=S.events.filter(e=>f==='all'||e.deptId===f).sort((x,y)=>x.start.localeCompare(y.start));
   const up=list.filter(e=>e.end>=t),past=list.filter(e=>e.end<t).reverse();
-  return `<div class="page-h"><div><h2>${can('events')?'مواعيد الأقسام':'مواعيد '+esc(deptName(myDept()))}</h2><p>تظهر في تقويم رئيس القسم والمجمعات المعنية</p></div><button class="btn pri" onclick="editEvent()">${I.plus}إضافة موعد</button></div>
+  return `<div class="page-h"><div><h2>${can('events')?'مواعيد الأقسام':'مواعيد '+esc(deptName(myDept()))}</h2><p>تظهر في تقويم رئيس القسم والمجمعات المعنية</p></div>${canDeptProg()?`<button class="btn pri" onclick="editEvent()">${I.plus}إضافة برنامج أو موعد</button>`:''}</div>
   ${can('events')?`<div class="tabs"><button class="${f==='all'?'on':''}" onclick="go('events',{f:'all'})">الكل</button>${S.departments.map(d=>`<button class="${f===d.id?'on':''}" onclick="go('events',{f:'${d.id}'})">${esc(d.name)}</button>`).join('')}</div>`:''}
   <section class="panel"><h3>القادمة (${up.length})</h3>${up.map(eventCard).join('')||'<div class="empty"><b>لا مواعيد قادمة</b>أضف موعداً من الزر أعلاه</div>'}</section>
   ${past.length?`<section class="panel"><h3>السابقة (${past.length})</h3>${past.map(eventCard).join('')}</section>`:''}`;
@@ -1041,7 +1055,7 @@ function vToday(a){
 }
 
 /* ---------- ADMIN: plans overview ---------- */
-function termTabs(cur,view,extra){return `<div class="tabs">${S.terms.map(t=>`<button class="${t.id===cur?'on':''}" onclick="go('${view}',Object.assign(${esc(JSON.stringify(extra||{}))},{tid:'${t.id}'}))">${esc(t.name)}</button>`).join('')}</div>`}
+function termTabs(cur,view,extra,list){return `<div class="tabs">${(list||S.terms).map(t=>`<button class="${t.id===cur?'on':''}" onclick="go('${view}',Object.assign(${esc(JSON.stringify(extra||{}))},{tid:'${t.id}'}))">${esc(t.name)}</button>`).join('')}</div>`}
 function vPlans(a){
   const tid=a.tid||activeTerm()?.id;
   const rows=S.complexes.map(c=>{const p=planOf(c.id,tid);const st=p?p.status:'none';const s=planStats(c.id,tid);
@@ -1056,7 +1070,7 @@ function vPlan(a){
   const cid=a.cid,tid=a.tid||activeTerm()?.id;const term=S.terms.find(t=>t.id===tid);
   if(!term)return `<div class="empty"><b>لا يوجد فصل دراسي</b>يضيفه رئيس القسم من الإعدادات</div>`;
   const admin=can('plans')&&!isCx();const p=planOf(cid,tid);const st=p?p.status:'none';
-  const editable=!admin&&(!p||p.status==='draft'||p.status==='returned');
+  const editable=!admin&&(!p||p.status==='draft'||p.status==='returned')&&term.planOpen;
   const progs=S.programs.filter(x=>x.complexId===cid&&x.termId===tid).sort((x,y)=>x.start.localeCompare(y.start));
   const s=planStats(cid,tid);const cw=termOf(todayISO())?.id===tid?weekNo(term,todayISO()):-1;
   const weeks={};progs.forEach(x=>{const w=weekNo(term,x.start);(weeks[w]=weeks[w]||[]).push(x)});
@@ -1066,6 +1080,8 @@ function vPlan(a){
     else if(st==='approved')banner=`<div class="banner ok"><div class="txt"><b>الخطة معتمدة</b>يستطيع المجمع رفع الشواهد فقط.</div><button class="btn sm" onclick="planReturn('${p.id}')">فتح الخطة للتعديل</button></div>`;
     else if(st==='returned')banner=`<div class="banner bad"><div class="txt"><b>أُعيدت للمجمع</b>${esc(p.note)}</div></div>`;
     else banner=`<div class="banner pri"><div class="txt"><b>${st==='none'?'لم يبدأ المجمع خطته بعد':'الخطة ما زالت مسودة لدى المجمع'}</b>تظهر برامجها في متابعة اليوم بعد رفعها.</div></div>`;
+  }else if(!term.planOpen&&(st==='none'||st==='draft'||st==='returned')){
+    banner=`<div class="banner warn"><div class="txt"><b>رفع خطة ${esc(term.name)} لم يُفتح بعد</b>يُفتح عندما يسمح به مدير النظام، وتستطيعون بعدها إضافة البرامج ورفع الخطة.</div></div>`;
   }else{
     if(st==='none'||st==='draft')banner=`<div class="banner pri"><div class="txt"><b>أضف برامج الفصل ثم ارفع الخطة</b>بعد الرفع تظهر لرئيس القسم للاعتماد.</div>${progs.length?`<button class="btn sm pri" onclick="planSubmit('${cid}','${tid}')">رفع الخطة للاعتماد</button>`:''}</div>`;
     else if(st==='returned')banner=`<div class="banner bad"><div class="txt"><b>أُعيدت الخطة للتعديل</b>${esc(p.note)}</div><button class="btn sm pri" onclick="planSubmit('${cid}','${tid}')">إعادة رفع الخطة</button></div>`;
@@ -1075,15 +1091,15 @@ function vPlan(a){
   const wkHTML=Object.keys(weeks).map(Number).sort((x,y)=>x-y).map(w=>`<div class="wk ${w===cw?'now':''}"><div class="wk-h"><b>${w===0?'إجازة الخريف':'الأسبوع '+w}</b><span>${hijriS(weekStart(term,w))} – ${hijriS(addDays(weekStart(term,w),6))}${w===cw?' – الأسبوع الحالي':''}</span></div>${weeks[w].map(x=>progCard(x)).join('')}</div>`).join('');
   return `<div class="page-h"><div class="cxname">${cxLogo(cid,48)}<div><h2>${admin?esc(cxName(cid)):'خطة المجمع'}</h2><p>${esc(term.name)}: ${hijri(term.start)} – ${hijri(term.end)}</p></div></div>
    <div class="row">${admin?`<button class="btn sm" onclick="go('plans',{tid:'${tid}'})">كل الخطط</button>`:''}<span class="chip ${PLAN_ST[st][1]}">${PLAN_ST[st][0]}</span></div></div>
-  ${S.terms.length>1?termTabs(tid,admin?'plan':'myplan',admin?{cid}:{}):''}
+  ${(admin?S.terms:cxTerms(cid)).length>1?termTabs(tid,admin?'plan':'myplan',admin?{cid}:{},admin?null:cxTerms(cid)):''}
   ${banner}
   <section class="panel"><div class="panel-h"><h3>برامج الفصل (${s.total})</h3>${editable?`<div class="row"><button class="btn sm pri" onclick="editProgram(null,'${cid}','${tid}')">${I.plus}إضافة برنامج</button></div>`:''}</div>
    <div class="row small muted" style="margin-bottom:12px"><span class="chip ok">منفّذ ${s.done}</span><span class="chip warn">بانتظار الشاهد ${s.late}</span><span class="chip bad">لم يُنفّذ ${s.missed}</span><span class="chip">المستفيدون ${esc(s.benef)}</span><span class="chip">الشواهد ${s.ev}</span><span class="chip pri">التنفيذ ${s.pct}%</span>${progs.filter(x=>progMissing(x).length).length?`<span class="chip bad">ناقصة البيانات ${progs.filter(x=>progMissing(x).length).length}</span>`:''}</div>
-   ${wkHTML||`<div class="empty"><b>لا برامج بعد</b>${editable?'ابدأ بإضافة أول برنامج في الخطة':'لم يضف المجمع برامجه'}</div>`}</section>`;
+   ${wkHTML||`<div class="empty"><b>لا برامج بعد</b>${editable?'ابدأ بإضافة أول برنامج في الخطة':(!admin&&!term.planOpen?'تُضاف البرامج بعد فتح رفع الخطة':'لم يضف المجمع برامجه')}</div>`}</section>`;
 }
 async function planAct(pid,st,note){const p=S.plans.find(x=>x.id===pid);await q(sb.from('plans').update({status:st,note:note!==undefined?note:p.note,updated_at:new Date().toISOString()}).eq('id',pid));toast(st==='approved'?'اعتُمدت الخطة':'أُعيدت الخطة للمجمع');await refresh()}
 function planReturn(pid){modal('إعادة الخطة للتعديل',`<div class="field"><label>ملاحظة للمجمع</label><textarea id="rn" placeholder="مثال: أضيفوا برنامجاً تربوياً في الأسبوع الخامس"></textarea></div>`,[['إعادة الخطة','pri',async()=>{await planAct(pid,'returned',$('#rn').value.trim());return true}]])}
-async function planSubmit(cid,tid){const inc=S.programs.filter(x=>x.complexId===cid&&x.termId===tid&&progMissing(x).length).length;if(inc){toast('أكمل بيانات '+inc+' برنامجاً قبل رفع الخطة (المعلّمة «بيانات ناقصة»)');return}
+async function planSubmit(cid,tid){if(!planOpen(tid)){toast('رفع خطة هذا الفصل مغلق حاليًا');return}const inc=S.programs.filter(x=>x.complexId===cid&&x.termId===tid&&progMissing(x).length).length;if(inc){toast('أكمل بيانات '+inc+' برنامجاً قبل رفع الخطة (المعلّمة «بيانات ناقصة»)');return}
   busy(true);try{const p=planOf(cid,tid);if(p)await q(sb.from('plans').update({status:'submitted',note:'',updated_at:new Date().toISOString()}).eq('id',p.id));else await q(sb.from('plans').insert({complex_id:cid,term_id:tid,status:'submitted'}));toast('رُفعت الخطة للاعتماد');await refresh()}catch(e){toast(errMsg(e))}busy(false)}
 /* ---------- program edit / detail ---------- */
 function editProgram(id,cid,tid,d0){
@@ -1120,7 +1136,7 @@ function editProgram(id,cid,tid,d0){
 function openProgram(id){
   const p=S.programs.find(x=>x.id===id);if(!p)return;
   const admin=!(isCx()&&me().complexId===p.complexId);const s=progState(p);const pl=planOf(p.complexId,p.termId);
-  const editable=!admin&&(!pl||pl.status==='draft'||pl.status==='returned');
+  const editable=!admin&&(!pl||pl.status==='draft'||pl.status==='returned')&&planOpen(p.termId);
   const evs=evOf(id);const term=S.terms.find(t=>t.id===p.termId);
   const ic='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/></svg>';
   const ext=n=>(String(n).split('.').pop()||'').toUpperCase().slice(0,4);
@@ -1140,7 +1156,8 @@ function openProgram(id){
    ${progMissing(p).length?`<div class="banner bad" style="margin:0 0 10px"><div class="txt"><b>بيانات ناقصة</b>${progMissing(p).join('، ')}</div></div>`:''}
    <h3 style="font-size:15px;margin:16px 0 8px">الشواهد (${evs.length})</h3>
    ${gal?`<div class="gal">${gal}</div>`:`<p class="small muted">لم يُرفع شاهد بعد.</p>`}
-   ${!admin&&p.status!=='missed'?`<div class="ev-add"><h4>إضافة شاهد</h4>
+   ${!admin&&p.status!=='missed'&&!evOpen(p.termId)?`<div class="banner warn" style="margin-top:14px"><div class="txt"><b>رفع الشواهد لهذا الفصل مغلق حاليًا</b>يُفتح عندما يسمح به مدير النظام.</div></div>`:''}
+   ${!admin&&p.status!=='missed'&&evOpen(p.termId)?`<div class="ev-add"><h4>إضافة شاهد</h4>
      <label class="drop" for="evf" id="evdrop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg><b>اختر الصور أو الملفات</b><span>أو اسحبها إلى هنا · صور، PDF، Word · الصور تُضغط تلقائياً</span></label>
      <input id="evf" type="file" multiple accept="image/*,.pdf,.doc,.docx" class="hidden">
      <div class="ev-pend" id="evpend"></div>
@@ -1572,7 +1589,12 @@ function vSettings(){
   return `<div class="page-h"><div><h2>الإعدادات</h2><p>الهوية والتقويم الدراسي</p></div></div>
   <section class="panel"><div class="panel-h"><h3>التقويم الدراسي</h3><button class="btn sm pri" onclick="editTerm()">${I.plus}إضافة فصل</button></div>
    <p class="small muted" style="margin-top:0">الأسابيع تُحسب تلقائياً من تاريخ بداية الفصل (الأسبوع يبدأ يوم السبت، وأسابيع الإجازات لا تُحسب). عدّل التواريخ لتطابق التقويم المعتمد.</p>
-   ${S.terms.map(t=>`<div class="alert-item"><span><b>${esc(t.name)}</b> ${t.active?'<span class="chip ok">الفصل الحالي</span>':''}<br><span class="small muted">${hijri(t.start)} – ${hijri(t.end)} – ${totalWeeks(t)} أسبوعاً</span></span><button class="btn sm" onclick="editTerm('${t.id}')">تعديل</button></div>`).join('')}</section>
+   ${S.terms.map(t=>`<div class="term-box"><div class="term-h"><span><b>${esc(t.name)}</b> ${t.active?'<span class="chip ok">الفصل الحالي</span>':t.upcoming?'<span class="chip gold">الفصل القادم</span>':'<span class="chip">فصل سابق</span>'}<br><span class="small muted">${hijri(t.start)} – ${hijri(t.end)} – ${totalWeeks(t)} أسبوعاً</span></span><button class="btn sm" onclick="editTerm('${t.id}')">تعديل</button></div>
+    <div class="term-ctl">
+     <label class="perm"><span><b>رفع الخطة</b><small>${t.planOpen?'المجمعات تضيف برامجها وترفع خطتها':'مغلق: لا تُضاف برامج ولا تُرفع خطة'}</small></span><input type="checkbox" class="sw" ${t.planOpen?'checked':''} onchange="setTerm('${t.id}',{plan_open:this.checked})"></label>
+     <div class="perm"><span><b>حالة الفصل</b><small>تظهر للمجمعات الفصول الحالية والقادمة</small></span><select onchange="setTermPhase('${t.id}',this.value)"><option value="cur" ${t.active?'selected':''}>الفصل الحالي</option><option value="next" ${!t.active&&t.upcoming?'selected':''}>الفصل القادم</option><option value="past" ${!t.active&&!t.upcoming?'selected':''}>فصل سابق</option></select></div>
+     <label class="perm"><span><b>رفع الشواهد</b><small>${t.evOpen?'المجمعات ترفع شواهد برامجها':'مغلق: لا تُرفع شواهد'}</small></span><input type="checkbox" class="sw" ${t.evOpen?'checked':''} onchange="setTerm('${t.id}',{ev_open:this.checked})"></label>
+    </div></div>`).join('')}</section>
   <section class="panel"><h3>الهوية</h3>
    <div class="grid2"><div class="field"><label for="so">اسم الجمعية</label><input id="so" value="${esc(S.settings.org)}"></div>
    <div class="field"><label for="sd">القسم</label><input id="sd" value="${esc(S.settings.dept)}"></div>
@@ -1588,6 +1610,12 @@ async function saveSettings(){busy(true);try{await q(sb.from('settings').update(
 async function saveAdmin(){const u=me();const un=$('#au').value.trim().toLowerCase(),pw=$('#ap').value;if(!un)return;if(pw&&pw.length<6){toast('كلمة المرور 6 أحرف على الأقل');return}
   busy(true);try{if(un!==u.username){if(!can('accounts'))throw new Error('تغيير اسم المستخدم يحتاج صلاحية الحسابات');await q(sb.rpc('admin_set_login',{p_user:u.id,p_username:un,p_password:''}))}
   if(pw)await q(sb.auth.updateUser({password:pw}));toast('حُفظ الحساب');await refresh()}catch(e){toast(errMsg(e))}busy(false)}
+async function setTerm(id,row){busy(true);try{await q(sb.from('terms').update(row).eq('id',id));toast('حُفظ');await refresh()}catch(e){toast(errMsg(e))}busy(false)}
+async function setTermPhase(id,v){busy(true);try{
+  if(v==='cur'){await q(sb.from('terms').update({active:false}).neq('id',id));await q(sb.from('terms').update({active:true,upcoming:false}).eq('id',id))}
+  else{if(v!=='cur'&&S.terms.find(t=>t.id===id)?.active&&!S.terms.some(t=>t.id!==id&&t.active)){toast('اجعل فصلًا آخر هو الحالي أولًا');busy(false);render();return}
+    await q(sb.from('terms').update({active:false,upcoming:v==='next'}).eq('id',id))}
+  toast('حُفظ');await refresh()}catch(e){toast(errMsg(e))}busy(false)}
 function editTerm(id){
   const t=id?S.terms.find(x=>x.id===id):{name:'',start:todayISO(),end:addDays(todayISO(),120),active:false};
   modal(id?'تعديل الفصل':'إضافة فصل دراسي',`<div class="field"><label for="tn">اسم الفصل</label><input id="tn" value="${esc(t.name)}" placeholder="الفصل الدراسي الأول 1448هـ"></div>
@@ -1639,6 +1667,7 @@ function cxAddProg(d){
   if(!cxOn('myplan'))return;const cid=me().complexId;
   const term=d?termOf(d):(termOf(todayISO())||activeTerm());
   if(!term){toast(d?'هذا اليوم خارج أيام الفصل الدراسي':'لا يوجد فصل دراسي حالي');return}
+  if(!term.planOpen){modal('رفع الخطة غير متاح الآن',`<p style="margin:0">رفع خطة <b>${esc(term.name)}</b> لم يُفتح بعد. يُفتح عندما يسمح به مدير النظام.</p>`,[]);return}
   const p=planOf(cid,term.id);
   if(p&&(p.status==='submitted'||p.status==='approved')){
     modal('لا يمكن إضافة برنامج الآن',`<p style="margin-top:0">${p.status==='approved'?'خطة المجمع معتمدة':'خطة المجمع مرفوعة وبانتظار الاعتماد'}، فلا تُضاف إليها برامج جديدة.</p><p class="small muted" style="margin-bottom:0">إن احتجت إضافة برنامج، اطلب من رئيس القسم إعادة الخطة للتعديل. ورفع الشواهد متاح في كل وقت.</p>`,[]);return}
@@ -1650,10 +1679,10 @@ function cxDay(d){
   modal(`${dayName(d)} ${hijri(d)}`,`<p class="small muted" style="margin-top:0">${greg(d)}م${term?' · '+wkLabel(term,d):' · خارج أيام الفصل الدراسي'}</p>
    ${es.map(eventCard).join('')}${ps.map(p=>progCard(p)).join('')}
    ${!ps.length&&!es.length?'<div class="empty" style="padding:14px"><b>لا برامج في هذا اليوم</b></div>':''}
-   ${cxOn('myplan')&&term?`<button class="btn pri big-add" onclick="cxAddProg('${d}')">${I.plus}إضافة برنامج في هذا اليوم</button>`:''}`,[])}
+   ${cxOn('myplan')&&term?(term.planOpen?`<button class="btn pri big-add" onclick="cxAddProg('${d}')">${I.plus}إضافة برنامج في هذا اليوم</button>`:`<p class="small muted" style="margin:12px 0 0">رفع خطة ${esc(term.name)} لم يُفتح بعد.</p>`):''}`,[])}
 function cxPickEv(){
   const cid=me().complexId;const t=todayISO();
-  const ps=S.programs.filter(p=>p.complexId===cid&&p.status!=='missed'&&p.start<=t).sort((a,b)=>{const la=progState(a).k==='late'?0:1,lb=progState(b).k==='late'?0:1;return la-lb||b.start.localeCompare(a.start)}).slice(0,20);
+  const ps=S.programs.filter(p=>p.complexId===cid&&p.status!=='missed'&&p.start<=t&&evOpen(p.termId)).sort((a,b)=>{const la=progState(a).k==='late'?0:1,lb=progState(b).k==='late'?0:1;return la-lb||b.start.localeCompare(a.start)}).slice(0,20);
   modal('رفع شاهد',`<p class="small muted" style="margin-top:0">اختر البرنامج الذي نفّذتموه، ثم ارفع صوره أو ملفاته.</p>
    ${ps.map(p=>progCard(p)).join('')||'<div class="empty"><b>لا برامج حلّ موعدها بعد</b>أضف برامجك أولًا من «إضافة برنامج».</div>'}`,[])}
 
