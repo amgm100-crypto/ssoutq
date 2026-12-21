@@ -660,6 +660,16 @@ td{border-bottom-color:var(--line)}
 .pw-steps b{width:26px;height:26px;border-radius:50%;background:var(--gold);color:#14141F;display:grid;place-items:center;font-size:14px}
 @media (max-width:760px){.pw-steps{grid-template-columns:1fr}}
 .acc-list .li,.li{display:block;font-size:11.5px;color:var(--muted,#777);margin:1px 0 6px}.li.no{color:#a33}.li .pwd{font-style:normal;background:#fbeaea;color:#a33;padding:0 6px;margin-inline-start:4px;font-size:11px}
+.qa{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px;margin-bottom:14px}
+@media(max-width:600px){.qa{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.qa button{padding:12px;gap:8px;min-width:0}.qa button svg{width:22px;height:22px}.qa b{font-size:14.5px}}
+.qa button{display:flex;align-items:center;gap:12px;text-align:right;background:var(--surface);border:1px solid var(--line);padding:14px 16px;border-radius:var(--r-m);cursor:pointer;font:inherit;color:var(--ink);min-height:68px;transition:background .15s,border-color .15s}
+.qa button:hover{border-color:var(--primary);background:var(--hover)}
+.qa button svg{width:28px;height:28px;flex:none;color:var(--primary)}
+.qa b{display:block;font-size:15.5px;line-height:1.3}.qa small{display:block;color:var(--muted);font-size:12px;margin-top:2px}
+.qa button.main{background:var(--primary);border-color:var(--primary);color:var(--primary-ink)}.qa button.main svg,.qa button.main small{color:inherit}.qa button.main small{opacity:.85}
+.cal-hint{margin:0 0 10px;font-size:13px;color:var(--muted)}
+.big-add{width:100%;justify-content:center;min-height:48px;font-size:15px;margin-top:12px;gap:8px}.big-add svg{width:20px;height:20px}
+@media(max-width:480px){.top-in>.cxl,.top-in>.cxi,.top-in>[class^=cx]{display:none}.top-in .btn span{display:none}}
 </style>
 </head>
 <body>
@@ -916,7 +926,7 @@ function calView(a,route,scope){
   const lead=(pd(st).getDay()+1)%7;for(let i=0;i<lead;i++)cells+='<div class="cal-d out"></div>';
   for(let d=st;d<=en;d=addDays(d,1)){
     const ps=onDay(d);const es=evDay(d);evCount+=es.length;const wd=pd(d).getDay();const tot=ps.length+es.length;const shown=Math.max(0,3-es.length);
-    cells+=`<button class="cal-d ${d===t?'today':''} ${d===sel?'sel':''} ${wd===5?'we':''}" onclick="go('${route}',${arg({d})})" aria-label="${dayName(d)} ${hijri(d)}، ${tot} برنامج وموعد">
+    cells+=`<button class="cal-d ${d===t?'today':''} ${d===sel?'sel':''} ${wd===5?'we':''}" onclick="go('${route}',${arg({d})});${admin?'':`cxDay('${d}')`}" aria-label="${dayName(d)} ${hijri(d)}، ${tot} برنامج وموعد">
       <div class="cal-top"><span class="cal-h">${hParts(d).day}</span><span class="cal-g">${fGd.format(pd(d))}</span></div>
       ${es.slice(0,3).map(e=>`<span class="cal-t evt">${esc(e.title)}</span>`).join('')}${ps.slice(0,shown).map(p=>`<span class="cal-t ${progState(p).c}">${esc(admin&&!cf?cxName(p.complexId).replace('مجمع ',''):p.title)}</span>`).join('')}${tot>3?`<span class="cal-more">و${tot-Math.min(3,es.length)-Math.min(shown,ps.length)} أخرى</span>`:''}
       ${tot?`<span class="cal-n">${tot}</span>`:''}</button>`;
@@ -932,9 +942,10 @@ function calView(a,route,scope){
     <div class="row" style="margin-bottom:12px;justify-content:space-between">
      ${admin?`<select aria-label="تصفية حسب المجمع" onchange="go('${route}',Object.assign(${arg({d:sel})},{cx:this.value}))" style="border:1px solid var(--line);background:var(--surface2);padding:7px 10px;min-height:38px;max-width:100%"><option value="">كل المجمعات</option>${S.complexes.map(c=>`<option value="${c.id}" ${c.id===cf?'selected':''}>${esc(c.name)}</option>`).join('')}</select>`:'<span></span>'}
      <span class="row"><span class="chip">${pool.length} برنامجاً</span><span class="chip gold">${evCount?S.events.filter(e=>e.end>=st&&e.start<=en&&evVisible(e)&&(!cf||!e.complexIds.length||e.complexIds.includes(cf))).length:0} موعد قسم</span><button class="btn sm" onclick="go('${route}',${arg({d:t})})">اليوم</button></span></div>
+    ${admin?'':`<p class="cal-hint">اضغط على أي يوم لعرض برامجه${cxOn('myplan')?' أو إضافة برنامج فيه':''}</p>`}
     <div style="overflow-x:auto"><div class="cal">${cells}</div></div>
     <div class="cal-legend"><span><i style="background:var(--primary)"></i>مجدول أو يُنفّذ</span><span><i style="background:var(--ok)"></i>منفّذ</span><span><i style="background:var(--warn)"></i>بانتظار الشاهد</span><span><i style="background:var(--bad)"></i>لم يُنفّذ</span><span><i style="background:var(--gold)"></i>موعد قسم</span></div></section>
-  <section class="panel"><div class="panel-h"><h3>${dayName(sel)} ${hijri(sel)}</h3><span class="small muted">${greg(sel)}م${term?' – '+wkLabel(term,sel):''}</span></div>
+  <section class="panel"><div class="panel-h"><h3>${dayName(sel)} ${hijri(sel)}</h3><span class="row" style="gap:8px"><span class="small muted">${greg(sel)}م${term?' – '+wkLabel(term,sel):''}</span>${!admin&&term&&cxOn('myplan')?`<button class="btn sm pri" onclick="cxAddProg('${sel}')">${I.plus}إضافة برنامج</button>`:''}</span></div>
    ${selEv.map(eventCard).join('')}${list||(selEv.length?'':'<div class="empty"><b>لا برامج في هذا اليوم</b>اختر يوماً آخر من التقويم</div>')}</section>`;
 }
 function eventCard(e){
@@ -1075,8 +1086,8 @@ function planReturn(pid){modal('إعادة الخطة للتعديل',`<div clas
 async function planSubmit(cid,tid){const inc=S.programs.filter(x=>x.complexId===cid&&x.termId===tid&&progMissing(x).length).length;if(inc){toast('أكمل بيانات '+inc+' برنامجاً قبل رفع الخطة (المعلّمة «بيانات ناقصة»)');return}
   busy(true);try{const p=planOf(cid,tid);if(p)await q(sb.from('plans').update({status:'submitted',note:'',updated_at:new Date().toISOString()}).eq('id',p.id));else await q(sb.from('plans').insert({complex_id:cid,term_id:tid,status:'submitted'}));toast('رُفعت الخطة للاعتماد');await refresh()}catch(e){toast(errMsg(e))}busy(false)}
 /* ---------- program edit / detail ---------- */
-function editProgram(id,cid,tid){
-  const p=id?S.programs.find(x=>x.id===id):{title:'',category:'',stage:'',kind:'',desc:'',goal:'',benef:'',start:todayISO(),end:''};
+function editProgram(id,cid,tid,d0){
+  const p=id?S.programs.find(x=>x.id===id):{title:'',category:'',stage:'',kind:'',desc:'',goal:'',benef:'',start:d0||todayISO(),end:''};
   const term=S.terms.find(t=>t.id===(p.termId||tid));
   const req='<span style="color:var(--bad)"> *</span>';
   modal(id?'تعديل البرنامج':'إضافة برنامج',`
@@ -1591,8 +1602,7 @@ function editTerm(id){
 }
 
 /* ---------- COMPLEX: home ---------- */
-function vHome(a){
-  if(a&&a.view==='cal')return viewTabs('home','cal')+calView(a,'home',me().complexId);
+function vHome(a){a=a||{};
   const u=me();const cid=u.complexId;const t=activeTerm();const d=todayISO();
   const p=t&&planOf(cid,t.id);const st=p?p.status:'none';
   const mine=S.programs.filter(x=>x.complexId===cid);
@@ -1605,7 +1615,8 @@ function vHome(a){
   let banner='';
   if(t&&cxOn('myplan')){if(st==='none'||st==='draft')banner=`<div class="banner pri"><div class="txt"><b>خطة ${esc(t.name)} لم تُرفع بعد</b>أضف البرامج ثم ارفعها لرئيس القسم.</div><button class="btn sm pri" onclick="go('myplan')">فتح الخطة</button></div>`;
    else if(st==='returned')banner=`<div class="banner bad"><div class="txt"><b>أُعيدت خطتك للتعديل</b>${esc(p.note)}</div><button class="btn sm pri" onclick="go('myplan')">تعديل الخطة</button></div>`;}
-  return viewTabs('home')+dayHero(d,false)+banner+`<div class="cols"><div>
+  if(a.view!=='day')return cxTabs('cal')+cxActions()+banner+calView(a,'home',cid);
+  return cxTabs('day')+cxActions()+dayHero(d,false)+banner+`<div class="cols"><div>
    <section class="panel"><h3>برامج اليوم</h3>${evToday.map(eventCard).join('')}${today.map(x=>progCard(x)).join('')||(evToday.length?'':'<div class="empty">لا برامج اليوم</div>')}</section>
    <section class="panel"><h3>خلال الأيام السبعة القادمة</h3>${evSoon.map(eventCard).join('')}${soon.map(x=>progCard(x)).join('')||(evSoon.length?'':'<div class="empty">لا برامج قادمة هذا الأسبوع</div>')}</section>
    ${late.length?`<section class="panel"><h3>بانتظار رفع الشاهد (${late.length})</h3>${late.map(x=>progCard(x)).join('')}</section>`:''}
@@ -1614,6 +1625,37 @@ function vHome(a){
    ${cxOn('meetings')?`<section class="panel"><h3>مهام من الاجتماعات</h3>${decs.map(o=>decRow(o.m,o.x,true)).join('')||'<div class="empty">لا مهام مفتوحة</div>'}</section>`:''}
   </aside></div>`;
 }
+
+/* ---------- واجهة المجمع: أزرار سريعة ---------- */
+const I_UP='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 16V4M7 9l5-5 5 5"/><path d="M4 15v4a1 1 0 0 0 1 1h14a1 1 0 0 0 1-1v-4"/></svg>';
+function cxTabs(cur){return `<div class="tabs"><button class="${cur==='cal'?'on':''}" onclick="go('home')">التقويم</button><button class="${cur==='day'?'on':''}" onclick="go('home',{view:'day'})">برامج اليوم</button></div>`}
+function cxActions(){const b=[];
+  if(cxOn('myplan'))b.push(`<button class="main" onclick="cxAddProg()">${I.plus}<span><b>إضافة برنامج</b><small>أو اضغط على اليوم في التقويم</small></span></button>`);
+  if(cxOn('myplan')||cxOn('evidence'))b.push(`<button onclick="cxPickEv()">${I_UP}<span><b>رفع شاهد</b><small>اختر البرنامج وارفع صوره</small></span></button>`);
+  if(cxOn('myplan'))b.push(`<button onclick="go('myplan')">${I.plans}<span><b>خطتي</b><small>كل برامج الفصل ورفع الخطة</small></span></button>`);
+  if(cxOn('reports'))b.push(`<button onclick="go('reports')">${I.rep}<span><b>التقرير</b><small>تقرير المجمع وتصديره</small></span></button>`);
+  return b.length?`<div class="qa">${b.join('')}</div>`:''}
+function cxAddProg(d){
+  if(!cxOn('myplan'))return;const cid=me().complexId;
+  const term=d?termOf(d):(termOf(todayISO())||activeTerm());
+  if(!term){toast(d?'هذا اليوم خارج أيام الفصل الدراسي':'لا يوجد فصل دراسي حالي');return}
+  const p=planOf(cid,term.id);
+  if(p&&(p.status==='submitted'||p.status==='approved')){
+    modal('لا يمكن إضافة برنامج الآن',`<p style="margin-top:0">${p.status==='approved'?'خطة المجمع معتمدة':'خطة المجمع مرفوعة وبانتظار الاعتماد'}، فلا تُضاف إليها برامج جديدة.</p><p class="small muted" style="margin-bottom:0">إن احتجت إضافة برنامج، اطلب من رئيس القسم إعادة الخطة للتعديل. ورفع الشواهد متاح في كل وقت.</p>`,[]);return}
+  let dd=d||todayISO();if(dd<term.start||dd>term.end)dd=term.start;
+  closeModal();editProgram(null,cid,term.id,dd)}
+function cxDay(d){
+  const cid=me().complexId;const ps=S.programs.filter(p=>p.complexId===cid&&p.start<=d&&p.end>=d);const es=eventsOn(d,cid);
+  const term=termOf(d);
+  modal(`${dayName(d)} ${hijri(d)}`,`<p class="small muted" style="margin-top:0">${greg(d)}م${term?' · '+wkLabel(term,d):' · خارج أيام الفصل الدراسي'}</p>
+   ${es.map(eventCard).join('')}${ps.map(p=>progCard(p)).join('')}
+   ${!ps.length&&!es.length?'<div class="empty" style="padding:14px"><b>لا برامج في هذا اليوم</b></div>':''}
+   ${cxOn('myplan')&&term?`<button class="btn pri big-add" onclick="cxAddProg('${d}')">${I.plus}إضافة برنامج في هذا اليوم</button>`:''}`,[])}
+function cxPickEv(){
+  const cid=me().complexId;const t=todayISO();
+  const ps=S.programs.filter(p=>p.complexId===cid&&p.status!=='missed'&&p.start<=t).sort((a,b)=>{const la=progState(a).k==='late'?0:1,lb=progState(b).k==='late'?0:1;return la-lb||b.start.localeCompare(a.start)}).slice(0,20);
+  modal('رفع شاهد',`<p class="small muted" style="margin-top:0">اختر البرنامج الذي نفّذتموه، ثم ارفع صوره أو ملفاته.</p>
+   ${ps.map(p=>progCard(p)).join('')||'<div class="empty"><b>لا برامج حلّ موعدها بعد</b>أضف برامجك أولًا من «إضافة برنامج».</div>'}`,[])}
 
 /* ---------- Wisam ---------- */
 const WKEYS={rate:['إدخال المعلمين','r'],avg:['متوسط النقاط اليومي','n'],act:['تفعيل التطبيق','r'],doc:['التوثيق الإلكتروني','r']};
