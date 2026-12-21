@@ -856,8 +856,8 @@ let R={v:null,arg:{}};
 function go(v,arg){document.body.classList.remove('nav-open');R={v,arg:arg||{}};render();window.scrollTo(0,0)}
 function toggleNav(on){document.body.classList.toggle('nav-open',on)}
 function navItems(){return isAdmin()
-  ?[['today','اليوم',I.today],['requests','الطلبات',I.form],['plans','الخطط',I.plans],['oplan','الخطة التشغيلية',I.rep],['wisam','وسام',I.star],['kc','مسابقة الملك سلمان',I.trophy],['events','المواعيد',I.cal],['visits','الزيارات',I.visit],['complexes','الحسابات',I.cx],['meetings','الاجتماعات',I.meet],['evidence','الشواهد',I.files],['reports','التقارير',I.rep],['settings','الإعدادات',I.set]]
-  :isDept()?[['today','اليوم',I.today],['requests','الطلبات',I.form]].concat(can('plans')?[['plans','الخطط',I.plans]]:[],[['oplan','الخطة التشغيلية',I.rep]],can('wisam')?[['wisam','وسام',I.star]]:[],can('competition')?[['kc','مسابقة الملك سلمان',I.trophy]]:[],[['events',can('events')?'المواعيد':'مواعيد القسم',I.cal]],canVisit()?[['visits','الزيارات',I.visit]]:[],can('accounts')?[['complexes','الحسابات',I.cx]]:[],can('meetings')?[['meetings','الاجتماعات',I.meet]]:[],(can('reports')||can('plans'))?[['evidence','الشواهد',I.files]]:[],can('reports')?[['reports','التقارير',I.rep]]:[],can('settings')?[['settings','الإعدادات',I.set]]:[])
+  ?[['today','الرئيسية',I.today],['requests','الطلبات',I.form],['plans','الخطط',I.plans],['oplan','الخطة التشغيلية',I.rep],['wisam','وسام',I.star],['kc','مسابقة الملك سلمان',I.trophy],['events','المواعيد',I.cal],['visits','الزيارات',I.visit],['complexes','الحسابات',I.cx],['meetings','الاجتماعات',I.meet],['evidence','الشواهد',I.files],['reports','التقارير',I.rep],['settings','الإعدادات',I.set]]
+  :isDept()?[['today','الرئيسية',I.today],['requests','الطلبات',I.form]].concat(can('plans')?[['plans','الخطط',I.plans]]:[],[['oplan','الخطة التشغيلية',I.rep]],can('wisam')?[['wisam','وسام',I.star]]:[],can('competition')?[['kc','مسابقة الملك سلمان',I.trophy]]:[],[['events',can('events')?'المواعيد':'مواعيد القسم',I.cal]],canVisit()?[['visits','الزيارات',I.visit]]:[],can('accounts')?[['complexes','الحسابات',I.cx]]:[],can('meetings')?[['meetings','الاجتماعات',I.meet]]:[],(can('reports')||can('plans'))?[['evidence','الشواهد',I.files]]:[],can('reports')?[['reports','التقارير',I.rep]]:[],can('settings')?[['settings','الإعدادات',I.set]]:[])
   :[['home','الرئيسية',I.today],['requests','الطلبات',I.form],['myplan','خطتي',I.plans],['evidence','الشواهد',I.files],['wisam','وسام',I.star],['kc','مسابقة الملك سلمان',I.trophy],['visits','الزيارات',I.visit],['meetings','الاجتماعات',I.meet],['reports','التقرير',I.rep]].filter(([k])=>k==='home'||cxOn(k))}
 
 function demoBar(){return ''}
@@ -964,7 +964,7 @@ function dayHero(d,admin){
   return `<section class="day">
     <div class="day-top"><div><div class="day-name">${dayName(d)}${d===todayISO()?' · اليوم':''}</div><div class="day-hijri">${hijri(d)}</div><div class="day-greg">${greg(d)}م</div></div>
     <div class="day-week">${term?(w===0?`<span>الفصل الدراسي</span><b>إجازة</b><em>${esc(term.name)}</em>`:`<span>الأسبوع</span><b>${w}<small> / ${totalWeeks(term)}</small></b><em>${esc(term.name)}</em>`):'<em>خارج أيام الفصل الدراسي</em>'}</div></div>
-    ${admin?`<div class="day-nav"><button onclick="go('today',{d:'${addDays(d,-1)}'})">اليوم السابق</button><button onclick="go('today')">اليوم</button><button onclick="go('today',{d:'${addDays(d,1)}'})">اليوم التالي</button><input type="date" value="${d}" onchange="go('today',{d:this.value})" aria-label="اختر تاريخاً"></div>
+    ${admin?`<div class="day-nav"><button onclick="go('today',{view:'day',d:'${addDays(d,-1)}'})">اليوم السابق</button><button onclick="go('today',{view:'day'})">اليوم</button><button onclick="go('today',{view:'day',d:'${addDays(d,1)}'})">اليوم التالي</button><input type="date" value="${d}" onchange="go('today',{view:'day',d:this.value})" aria-label="اختر تاريخاً"></div>
     <div class="day-nums"><div><b>${progs.length}</b><span>برامج اليوم</span></div><div><b>${cxs}</b><span>مجمعات تنفّذ</span></div><div><b>${evd}</b><span>شواهد مرفوعة</span></div><div><b>${evn}</b><span>مواعيد وزيارات</span></div></div>`:''}
   </section>`;
 }
@@ -1073,8 +1073,19 @@ function progCard(p,showCx){
 }
 
 /* ---------- ADMIN: today ---------- */
+function wideTabs(cur){return `<div class="tabs"><button class="${cur==='cal'?'on':''}" onclick="go('today')">التقويم</button><button class="${cur==='day'?'on':''}" onclick="go('today',{view:'day'})">متابعة اليوم</button></div>`}
+function wideActions(){const b=[];const pend=S.plans.filter(p=>p.status==='submitted').length;
+  const lateN=S.programs.filter(p=>progState(p).k==='late').length;
+  if(canDeptProg())b.push(`<button class="main" onclick="editEvent(null,todayISO())">${I.plus}<span><b>برنامج للقسم</b><small>أو اضغط على اليوم في التقويم</small></span></button>`);
+  if(can('plans'))b.push(`<button onclick="go('plans')">${I.plans}<span><b>خطط المجمعات${pend?` <em class="nbadge">${pend}</em>`:''}</b><small>${pend?pend+' بانتظار اعتمادك':'مراجعة الخطط واعتمادها'}</small></span></button>`);
+  if(can('reports')||can('plans'))b.push(`<button onclick="go('evidence')">${I_UP}<span><b>الشواهد</b><small>${lateN?lateN+' برنامجًا بلا شاهد':'شواهد المجمعات وتصديرها'}</small></span></button>`);
+  if(can('reports'))b.push(`<button onclick="go('reports')">${I.rep}<span><b>التقارير</b><small>تقارير المجمعات وتصديرها</small></span></button>`);
+  else if(canVisit())b.push(`<button onclick="go('visits')">${I.visit}<span><b>الزيارات</b><small>الزيارات الإشرافية</small></span></button>`);
+  return b.length?`<div class="qa">${b.join('')}</div>`:''}
 function vToday(a){
-  if(a.view==='cal')return viewTabs('today','cal')+calView(a,'today');
+  if(a.view!=='day'){const pend=can('plans')?S.plans.filter(p=>p.status==='submitted'):[];
+    const ban=pend.length?`<div class="banner warn"><div class="txt"><b>${pend.length===1?'خطة بانتظار اعتمادك':pend.length+' خطط بانتظار اعتمادك'}</b>${pend.slice(0,4).map(p=>esc(cxName(p.complexId))).join('، ')}${pend.length>4?'…':''}</div><button class="btn sm pri" onclick="go('plans')">مراجعة الخطط</button></div>`:'';
+    return wideTabs('cal')+wideActions()+ban+calView(a,'today')}
   const d=a.d||todayISO();
   const progs=S.programs.filter(p=>p.start<=d&&p.end>=d&&planOf(p.complexId,p.termId)?.status!=='draft');
   const by={};progs.forEach(p=>(by[p.complexId]=by[p.complexId]||[]).push(p));
@@ -1087,8 +1098,8 @@ function vToday(a){
   const progPanel=`<section class="panel"><div class="panel-h"><h3>برامج المجمعات في ${d===todayISO()?'هذا اليوم':dayName(d)}</h3><span class="small muted">حسب التواريخ في الخطط المرفوعة</span></div>
    ${blocks||`<div class="empty"><b>لا برامج مجدولة في هذا اليوم</b>انتقل إلى يوم آخر من الأزرار أعلاه</div>`}</section>`;
   const evPanel=eventsPanel(eventsOn(d),'مواعيد الأقسام في هذا اليوم');
-  if(!can('plans'))return viewTabs('today')+dayHero(d,true)+evPanel+progPanel;
-  return viewTabs('today')+dayHero(d,true)+`<div class="cols"><div>${evPanel}${progPanel}</div>
+  if(!can('plans'))return wideTabs('day')+wideActions()+dayHero(d,true)+evPanel+progPanel;
+  return wideTabs('day')+wideActions()+dayHero(d,true)+`<div class="cols"><div>${evPanel}${progPanel}</div>
    <aside>
     <section class="panel"><h3>تحتاج متابعتك</h3>
      ${pending.map(p=>`<div class="alert-item"><span>خطة ${esc(cxName(p.complexId))}</span><button class="btn sm pri" onclick="go('plan',{cid:'${p.complexId}',tid:'${p.termId}'})">مراجعة</button></div>`).join('')}
