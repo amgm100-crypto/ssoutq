@@ -1000,7 +1000,7 @@ function calView(a,route,scope){
      <button class="btn sm" onclick="go('${route}',${arg({d:addDays(en,1)})})">الشهر التالي</button></div>
     <div class="row" style="margin-bottom:12px;justify-content:space-between">
      ${admin?`<select aria-label="تصفية حسب المجمع" onchange="go('${route}',Object.assign(${arg({d:sel})},{cx:this.value}))" style="border:1px solid var(--line);background:var(--surface2);padding:7px 10px;min-height:38px;max-width:100%"><option value="">كل المجمعات</option>${S.complexes.map(c=>`<option value="${c.id}" ${c.id===cf?'selected':''}>${esc(c.name)}</option>`).join('')}</select>`:'<span></span>'}
-     <span class="row"><span class="chip">${pool.length} برنامجاً</span><span class="chip gold">${evCount?S.events.filter(e=>e.end>=st&&e.start<=en&&evVisible(e)&&(!cf||!e.complexIds.length||e.complexIds.includes(cf))).length:0} موعد قسم</span><button class="btn sm" onclick="go('${route}',${arg({d:t})})">اليوم</button></span></div>
+     <span class="row"><span class="chip">${pool.length} برنامجاً</span><span class="chip gold">${evCount?S.events.filter(e=>e.end>=st&&e.start<=en&&evVisible(e)&&(!cf||!e.complexIds.length||e.complexIds.includes(cf))).length:0} موعد قسم</span><button class="btn sm" onclick="go('${route}',${arg({d:t})})">اليوم</button><button class="btn sm pri" onclick="calExport('${sel}','${cf||''}')">${I_DOWN}تصدير التقويم</button></span></div>
     ${admin?(canDeptProg()?'<p class="cal-hint">اضغط على أي يوم لإضافة برنامج للقسم فيه</p>':''):`<p class="cal-hint">اضغط على أي يوم لعرض برامجه${cxOn('myplan')?' أو إضافة برنامج فيه':''}</p>`}
     <div style="overflow-x:auto"><div class="cal">${cells}</div></div>
     <div class="cal-legend"><span><i style="background:var(--primary)"></i>مجدول أو يُنفّذ</span><span><i style="background:var(--ok)"></i>منفّذ</span><span><i style="background:var(--warn)"></i>بانتظار الشاهد</span><span><i style="background:var(--bad)"></i>لم يُنفّذ</span><span><i style="background:var(--gold)"></i>موعد قسم</span></div></section>
@@ -1011,6 +1011,32 @@ function deptDay(d){const es=eventsOn(d);const n=S.programs.filter(p=>p.start<=d
   modal(`${dayName(d)} ${hijri(d)}`,`<p class="small muted" style="margin-top:0">${greg(d)}م${termOf(d)?' · '+wkLabel(termOf(d),d):''}${n?` · ${n} برنامجًا للمجمعات (تحت التقويم)`:''}</p>
    ${es.map(eventCard).join('')||'<div class="empty" style="padding:14px"><b>لا برامج أقسام في هذا اليوم</b></div>'}
    <button class="btn pri big-add" onclick="closeModal();editEvent(null,'${d}')">${I.plus}إضافة برنامج للقسم في هذا اليوم</button>`,[])}
+const I_DOWN='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="width:16px;height:16px"><path d="M12 4v12M7 11l5 5 5-5"/><path d="M4 20h16"/></svg>';
+function calRows(tid,cf,withProgs){const t=termById(tid);if(!t)return[];
+  const evs=S.events.filter(e=>e.end>=t.start&&e.start<=t.end&&evVisible(e)&&(!cf||!e.complexIds.length||e.complexIds.includes(cf))).map(e=>({start:e.start,end:e.end,title:e.title,type:e.type,who:deptName(e.deptId),desc:e.desc||''}));
+  const ps=withProgs?S.programs.filter(p=>p.termId===tid&&(!cf||p.complexId===cf)&&(!wideView()||planOf(p.complexId,p.termId)?.status!=='draft')).map(p=>({start:p.start,end:p.end,title:p.title,type:p.category||'برنامج',who:cxName(p.complexId),desc:p.stage||''})):[];
+  return evs.concat(ps).sort((a,b)=>a.start.localeCompare(b.start)||a.title.localeCompare(b.title,'ar')).map(r=>Object.assign(r,{wk:termOf(r.start)?.id===tid?wkLabel(t,r.start):'',day:dayName(r.start),h:r.end!==r.start?hijriS(r.start)+' – '+hijriS(r.end):hijri(r.start),g:r.end!==r.start?greg(r.start)+' – '+greg(r.end):greg(r.start)}))}
+function calExport(sel,cf){const t0=termOf(sel)||activeTerm();const list=isCx()?cxTerms(me().complexId):S.terms;
+  modal('تصدير التقويم',`<div class="field"><label for="cxt">الفصل الدراسي</label><select id="cxt">${list.map(t=>`<option value="${t.id}" ${t.id===t0?.id?'selected':''}>${esc(t.name)}</option>`).join('')}</select></div>
+   <label class="row small" style="margin-bottom:12px"><input type="checkbox" id="cxp" ${isCx()?'checked':''}> ${isCx()?'مع برامج مجمعكم':cf?'مع برامج '+esc(cxName(cf)):'مع برامج المجمعات (الخطط المرفوعة)'}</label>
+   <p class="small muted" style="margin:0">يشمل مواعيد الأقسام والاجتماعات والاختبارات والإجازات، مرتبة حسب الأسابيع.</p>`,
+  [['ملف PDF','pri',()=>{calPDF($('#cxt').value,cf,$('#cxp').checked);return true}],['ملف Excel','',async()=>{await calXLSX($('#cxt').value,cf,$('#cxp').checked);return true}]])}
+async function calXLSX(tid,cf,wp){if(!window.XLSX)await loadScript(XLSX_SRC);const t=termById(tid);
+  const data=calRows(tid,cf,wp).map(r=>({'الأسبوع':r.wk,'اليوم':r.day,'التاريخ الهجري':r.h,'التاريخ الميلادي':r.g,'الموعد':r.title,'النوع':r.type,'الجهة':r.who,'ملاحظة':r.desc}));
+  const ws=XLSX.utils.json_to_sheet(data);ws['!cols']=[12,12,26,22,40,12,30,30].map(w=>({wch:w}));
+  const wb=XLSX.utils.book_new();wb.Workbook={Views:[{RTL:true}]};XLSX.utils.book_append_sheet(wb,ws,'التقويم');
+  XLSX.writeFile(wb,'التقويم - '+t.name.replace(/[^\u0600-\u06FF0-9 ]/g,'').trim()+'.xlsx');toast('نُزّل ملف التقويم')}
+function calPDF(tid,cf,wp){const t=termById(tid);const rows=calRows(tid,cf,wp);const by={};rows.forEach(r=>(by[r.wk||'—']=by[r.wk||'—']||[]).push(r));
+  const title=`التقويم الدراسي – ${t.name}`;const sub=isCx()?cxName(me().complexId):cf?cxName(cf):S.settings.org;
+  const body=Object.keys(by).map(w=>`<tr class="wk"><td colspan="6">${esc(w)}</td></tr>`+by[w].map(r=>`<tr><td>${esc(r.day)}</td><td>${esc(r.h)}</td><td>${esc(r.g)}</td><td><b>${esc(r.title)}</b>${r.desc?`<small>${esc(r.desc)}</small>`:''}</td><td>${esc(r.type)}</td><td>${esc(r.who)}</td></tr>`).join('')).join('');
+  const w=window.open('','_blank');if(!w){toast('اسمح بفتح النوافذ المنبثقة لتصدير الملف');return}
+  w.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${esc(title)}</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+   <style>@page{size:A4 landscape;margin:12mm}body{font-family:'Readex Pro',Tahoma,sans-serif;color:#14141F;margin:0}header{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #B2845D;padding-bottom:8px;margin-bottom:12px}h1{font-size:20px;margin:0}header span{font-size:12px;color:#666}
+   table{width:100%;border-collapse:collapse;font-size:11.5px}th{background:#14141F;color:#F7F5F0;padding:7px 8px;text-align:right}td{border-bottom:1px solid #E3DED4;padding:6px 8px;vertical-align:top}td small{display:block;color:#777;font-size:10px}
+   tr.wk td{background:#F1EBE2;font-weight:700;color:#8A5A30;border:0;padding:5px 8px}tr{page-break-inside:avoid}thead{display:table-header-group}footer{margin-top:10px;font-size:10px;color:#888}.empty{padding:30px;text-align:center;color:#888}</style></head>
+   <body><header><div><h1>${esc(title)}</h1><span>${esc(sub)} · ${hijri(t.start)} – ${hijri(t.end)}</span></div><img src="${LOGO_PRIMARY}" style="height:46px" alt=""></header>
+   ${rows.length?`<table><thead><tr><th>اليوم</th><th>التاريخ الهجري</th><th>الميلادي</th><th>الموعد</th><th>النوع</th><th>الجهة</th></tr></thead><tbody>${body}</tbody></table>`:'<div class="empty">لا مواعيد في هذا الفصل</div>'}
+   <footer>صدر من منصة إدارة المجمعات والحلق · ${hijri(todayISO())}</footer><script>document.fonts.ready.then(()=>setTimeout(()=>print(),300))<\/script></body></html>`);w.document.close()}
 function eventCard(e){
   return `<div class="prog evt" onclick="${e.isVisit?'openVisit':'openEvent'}('${e.id}')" role="button" tabindex="0"><span class="dot"></span><div class="prog-b">
     <div class="prog-t">${esc(e.title)}</div>
