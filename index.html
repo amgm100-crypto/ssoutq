@@ -802,7 +802,7 @@ const cxTerms=cid=>S.terms.filter(t=>t.active||t.upcoming||S.programs.some(p=>p.
 const termOf=d=>S.terms.find(t=>d>=t.start&&d<=t.end);
 function week0(term){const s=pd(term.start);s.setDate(s.getDate()-((s.getDay()+1)%7));return s}
 function rawWeek(term,d){return Math.floor((pd(d)-week0(term))/864e5/7)+1}
-function breakWeeks(term){return (term.breaks||[]).map(b=>rawWeek(term,b.start))}
+function breakWeeks(term){const out=[];(term.breaks||[]).forEach(b=>{const a=rawWeek(term,b.start),z=rawWeek(term,b.end||b.start);for(let w=a;w<=z;w++)if(!out.includes(w))out.push(w)});return out}
 function weekNo(term,d){if(!term)return null;const rw=rawWeek(term,d);const bw=breakWeeks(term);if(bw.includes(rw))return 0;return rw-bw.filter(x=>x<rw).length}
 function weekStart(term,n){const bw=breakWeeks(term);let rw=0,c=0;while(c<n){rw++;if(!bw.includes(rw))c++}const s=week0(term);s.setDate(s.getDate()+(rw-1)*7);return iso(s)}
 const wkLabel=(term,d)=>{const w=weekNo(term,d);return w===0?'إجازة':'الأسبوع '+w}
@@ -1020,23 +1020,90 @@ function calExport(sel,cf){const t0=termOf(sel)||activeTerm();const list=isCx()?
   modal('تصدير التقويم',`<div class="field"><label for="cxt">الفصل الدراسي</label><select id="cxt">${list.map(t=>`<option value="${t.id}" ${t.id===t0?.id?'selected':''}>${esc(t.name)}</option>`).join('')}</select></div>
    <label class="row small" style="margin-bottom:12px"><input type="checkbox" id="cxp" ${isCx()?'checked':''}> ${isCx()?'مع برامج مجمعكم':cf?'مع برامج '+esc(cxName(cf)):'مع برامج المجمعات (الخطط المرفوعة)'}</label>
    <p class="small muted" style="margin:0">يشمل مواعيد الأقسام والاجتماعات والاختبارات والإجازات، مرتبة حسب الأسابيع.</p>`,
-  [['ملف PDF','pri',()=>{calPDF($('#cxt').value,cf,$('#cxp').checked);return true}],['ملف Excel','',async()=>{await calXLSX($('#cxt').value,cf,$('#cxp').checked);return true}]])}
+  [['ملف PDF بتصميم التقويم','pri',()=>{calPDF($('#cxt').value,cf,$('#cxp').checked);return true}],['ملف Excel','',async()=>{await calXLSX($('#cxt').value,cf,$('#cxp').checked);return true}]])}
 async function calXLSX(tid,cf,wp){if(!window.XLSX)await loadScript(XLSX_SRC);const t=termById(tid);
   const data=calRows(tid,cf,wp).map(r=>({'الأسبوع':r.wk,'اليوم':r.day,'التاريخ الهجري':r.h,'التاريخ الميلادي':r.g,'الموعد':r.title,'النوع':r.type,'الجهة':r.who,'ملاحظة':r.desc}));
   const ws=XLSX.utils.json_to_sheet(data);ws['!cols']=[12,12,26,22,40,12,30,30].map(w=>({wch:w}));
   const wb=XLSX.utils.book_new();wb.Workbook={Views:[{RTL:true}]};XLSX.utils.book_append_sheet(wb,ws,'التقويم');
   XLSX.writeFile(wb,'التقويم - '+t.name.replace(/[^\u0600-\u06FF0-9 ]/g,'').trim()+'.xlsx');toast('نُزّل ملف التقويم')}
-function calPDF(tid,cf,wp){const t=termById(tid);const rows=calRows(tid,cf,wp);const by={};rows.forEach(r=>(by[r.wk||'—']=by[r.wk||'—']||[]).push(r));
-  const title=`التقويم الدراسي – ${t.name}`;const sub=isCx()?cxName(me().complexId):cf?cxName(cf):S.settings.org;
-  const body=Object.keys(by).map(w=>`<tr class="wk"><td colspan="6">${esc(w)}</td></tr>`+by[w].map(r=>`<tr><td>${esc(r.day)}</td><td>${esc(r.h)}</td><td>${esc(r.g)}</td><td><b>${esc(r.title)}</b>${r.desc?`<small>${esc(r.desc)}</small>`:''}</td><td>${esc(r.type)}</td><td>${esc(r.who)}</td></tr>`).join('')).join('');
+/* تصدير التقويم بنفس تصميم ملف «التقويم الدراسي» المعتمد */
+const AR=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const fHmon=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura',{month:'long'});const fGmon=new Intl.DateTimeFormat('ar-u-ca-gregory',{month:'long'});
+const hDM=d=>{const h=hParts(d);return AR(h.day+'/'+h.month)};const gDM=d=>{const x=pd(d);return AR(x.getDate()+'/'+(x.getMonth()+1))};
+const CALCAT=[['adm','إدارة المجمعات'],['sup','الإشراف التعليمي'],['fol','المتابعة الإدارية'],['srv','الخدمات التربوية والبرامج'],['exm','الاختبارات'],['hol','الإجازات'],['gen','مواعيد عامة'],['cx','برامج المجمع']];
+function calCat(r){const t=r.title||'',dn=r.who||'';
+  if(r.isProg)return 'cx';if(/إجازة/.test(r.type)||/^إجازة|بداية إجازة/.test(t))return 'hol';if(/اختبار/.test(r.type)||/اختبار/.test(t))return 'exm';
+  if(/مدراء|المساعدين/.test(t))return 'adm';if(/الإشراف/.test(t))return 'sup';if(/الأقسام|السكرتارية|المتابعة/.test(t))return 'fol';
+  if(/رواد|حفل|مسابقة|دورة|غيث|برنامج|ملتقى|تكريم/.test(t))return 'srv';if(/^بداية|^العودة|^نهاية|^استئناف|^توقف/.test(t))return 'gen';
+  if(/الإشراف/.test(dn))return 'sup';if(/المتابعة/.test(dn))return 'fol';if(/الخدمات/.test(dn))return 'srv';if(/الاختبارات/.test(dn))return 'exm';if(/مدير إدارة/.test(dn))return 'adm';
+  return r.type==='اجتماع'?'adm':'srv'}
+function calItems(tid,cf,wp){const t=termById(tid);
+  const evs=S.events.filter(e=>e.end>=t.start&&e.start<=t.end&&evVisible(e)&&(!cf||!e.complexIds.length||e.complexIds.includes(cf))).map(e=>({start:e.start,end:e.end,title:e.title,type:e.type,who:deptName(e.deptId),desc:e.desc||''}));
+  const ps=wp?S.programs.filter(p=>p.termId===tid&&(!cf||p.complexId===cf)&&(!wideView()||planOf(p.complexId,p.termId)?.status!=='draft')).map(p=>({start:p.start,end:p.end,title:(cf||isCx()?'':cxName(p.complexId).replace('مجمع ','')+': ')+p.title,type:p.category||'برنامج',who:cxName(p.complexId),isProg:true})):[];
+  return evs.concat(ps).map(r=>Object.assign(r,{cat:calCat(r)}))}
+function calStrip(){const el=document.createElement('section');el.className='day';el.style.cssText='position:absolute;left:-9999px';document.body.appendChild(el);const u=getComputedStyle(el,'::after').backgroundImage;el.remove();return u&&u!=='none'?u:''}
+function calPDF(tid,cf,wp){const t=termById(tid);if(!t)return;const items=calItems(tid,cf,wp);
+  const DAYS=['السبت','الأحد','الاثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'];
+  const lab=r=>`<div class="ev c-${r.cat}">${esc(r.title)}</div>`;
+  const hy=hParts(t.start).year,gy=pd(t.start).getFullYear(),gy2=pd(t.end).getFullYear();
+  const isHolWeek=(ws)=>{const we=addDays(ws,6),th=addDays(ws,5);const br=(t.breaks||[]).find(b=>b.start<=ws&&b.end>=th);const hv=items.find(r=>r.cat==='hol'&&r.start<=ws&&r.end>=th&&addDays(r.start,6)<=r.end);return br||hv?{br,hv}:null};
+  let ws=iso(week0(t));const rows=[];
+  while(ws<=t.end){const hw=isHolWeek(ws);
+    if(hw){let we=ws;const nums=[];while(we<=t.end&&isHolWeek(we)){const n=weekNo(t,we);if(n)nums.push(n);we=addDays(we,7)}
+      const ev=hw.hv||items.find(r=>r.cat==='hol'&&r.start<=addDays(ws,6)&&r.end>=ws);const s0=ev?ev.start:hw.br.start,e0=ev?ev.end:hw.br.end;
+      const wl=nums.length?AR(nums[0])+(nums.length>1?' – '+AR(nums[nums.length-1]):''):'—';
+      rows.push(`<tr class="hol"><th class="wk">${wl}<em>${esc(calMonths(ws,addDays(we,-1),'h'))}</em><small>${esc(calMonths(ws,addDays(we,-1),'g'))}</small></th><td colspan="7"><b>${esc(ev?ev.title:'إجازة')}</b><span>${AR(hParts(s0).day)} ${fHmon.format(pd(s0))} – ${AR(hParts(e0).day)} ${fHmon.format(pd(e0))} &nbsp;·&nbsp; ${AR(pd(s0).getDate())} ${fGmon.format(pd(s0))} – ${AR(pd(e0).getDate())} ${fGmon.format(pd(e0))}</span></td></tr>`);
+      ws=we;continue}
+    const we=addDays(ws,6);const n=weekNo(t,ws);
+    const band=items.filter(r=>r.start<=we&&r.end>=ws&&r.cat!=='hol'&&(Math.round((pd(r.end)-pd(r.start))/864e5)>=4));
+    const cells=DAYS.map((_,i)=>{const d=addDays(ws,i);const out=d<t.start||d>t.end;
+      const evs=items.filter(r=>!band.includes(r)&&r.start<=d&&r.end>=d&&!(r.cat==='hol'&&isHolWeek(ws)));
+      return `<td class="${i===6?'fri':''} ${out?'out':''}"><div class="dt"><b>${hDM(d)}</b><small>${gDM(d)}</small></div>${evs.map(lab).join('')}</td>`}).join('');
+    const wl=n?AR(n):'—';
+    rows.push(`<tr><th class="wk" ${band.length?'rowspan="2"':''}>${wl}<em>${esc(calMonths(ws,we,'h'))}</em><small>${esc(calMonths(ws,we,'g'))}</small></th>${cells}</tr>`);
+    if(band.length)rows.push(`<tr class="band"><td colspan="7">${band.map(r=>{const a=r.start<ws?ws:r.start,z=r.end>we?we:r.end;const si=Math.round((pd(a)-pd(ws))/864e5),ln=Math.round((pd(z)-pd(a))/864e5)+1;return `<div class="bar c-${r.cat}" style="margin-right:${(si/7*100).toFixed(2)}%;width:${(ln/7*100).toFixed(2)}%">${esc(r.title)}${r.desc?' ('+esc(r.desc)+')':''}</div>`}).join('')}</td></tr>`);
+    ws=addDays(ws,7)}
+  const used=new Set(items.map(r=>r.cat));const legend=CALCAT.filter(([k])=>used.has(k)).map(([k,l])=>`<span class="c-${k}">${l}</span>`).join('');
+  // جدول المواعيد
+  const fmtOne=r=>{const one=r.start===r.end;return `<b>${hDM(r.start)}${one?'':' – '+hDM(r.end)}</b> <i>الموافق</i> <b>${gDM(r.start)}${one?'':' – '+gDM(r.end)}</b><small>${one?dayName(r.start):'طوال الفترة'}</small>`};
+  const ord=items.filter(r=>!r.isProg).sort((x,y)=>x.start.localeCompare(y.start));
+  const groups=[];const gi={};
+  ord.filter(r=>r.type==='اجتماع'&&/^اجتماع /.test(r.title)&&!/«/.test(r.title)).forEach(r=>{if(!(r.title in gi)){gi[r.title]=groups.length;groups.push({name:r.title,cat:r.cat,list:[]})}groups[gi[r.title]].list.push({r,named:false})});
+  const inMeet=new Set(groups.flatMap(g=>g.list.map(x=>x.r)));
+  const progs=ord.filter(r=>!inMeet.has(r)&&(r.cat==='srv'||r.cat==='adm'||r.cat==='sup'||r.cat==='fol'));if(progs.length)groups.push({name:'البرامج والمسابقات المهمة',cat:'srv',list:progs.map(r=>({r,named:true}))});
+  const exams=ord.filter(r=>r.cat==='exm');if(exams.length)groups.push({name:'مواعيد الاختبارات',cat:'exm',list:exams.map(r=>({r,named:true}))});
+  const cols=Math.max(4,...groups.map(g=>g.list.length),0);const ORD=['الأول','الثاني','الثالث','الرابع','الخامس','السادس','السابع','الثامن','التاسع','العاشر'];
+  const sumT=groups.length?`<table class="sum"><thead><tr><th class="hd">البند</th>${Array.from({length:cols},(_,i)=>`<th>الموعد ${ORD[i]||AR(i+1)}</th>`).join('')}</tr></thead><tbody>${groups.map(g=>`<tr><th class="c-${g.cat}">${esc(g.name)}</th>${Array.from({length:cols},(_,i)=>{const x=g.list[i];return `<td>${x?(x.named?`<u>${esc(x.r.title)}</u>`:'')+fmtOne(x.r):''}</td>`}).join('')}</tr>`).join('')}</tbody></table>`:'';
+  const strip=calStrip();const title=`التقويم الدراسي · ${t.name.replace(/\s*\d{4}هـ?$/,'').replace(/\s*[\u0660-\u0669]{4}هـ?$/,'')}`;
+  const sub=isCx()?cxName(me().complexId):cf?cxName(cf):'';
+  const head=`<header class="hd-band"><div class="tt"><h1>${esc(title)}</h1><p>العام ${AR(hy)}هـ / ${AR(gy)}${gy2!==gy?'–'+AR(gy2):''}م${sub?' · '+esc(sub):''}</p></div><div class="lg"><img src="${LOGO_HREV}" alt=""></div></header>${strip?`<div class="strip" style="background-image:${strip.replace(/"/g,"'")}"></div>`:''}`;
   const w=window.open('','_blank');if(!w){toast('اسمح بفتح النوافذ المنبثقة لتصدير الملف');return}
-  w.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${esc(title)}</title><link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&display=swap" rel="stylesheet">
-   <style>@page{size:A4 landscape;margin:12mm}body{font-family:'Readex Pro',Tahoma,sans-serif;color:#14141F;margin:0}header{display:flex;justify-content:space-between;align-items:center;border-bottom:3px solid #B2845D;padding-bottom:8px;margin-bottom:12px}h1{font-size:20px;margin:0}header span{font-size:12px;color:#666}
-   table{width:100%;border-collapse:collapse;font-size:11.5px}th{background:#14141F;color:#F7F5F0;padding:7px 8px;text-align:right}td{border-bottom:1px solid #E3DED4;padding:6px 8px;vertical-align:top}td small{display:block;color:#777;font-size:10px}
-   tr.wk td{background:#F1EBE2;font-weight:700;color:#8A5A30;border:0;padding:5px 8px}tr{page-break-inside:avoid}thead{display:table-header-group}footer{margin-top:10px;font-size:10px;color:#888}.empty{padding:30px;text-align:center;color:#888}</style></head>
-   <body><header><div><h1>${esc(title)}</h1><span>${esc(sub)} · ${hijri(t.start)} – ${hijri(t.end)}</span></div><img src="${LOGO_PRIMARY}" style="height:46px" alt=""></header>
-   ${rows.length?`<table><thead><tr><th>اليوم</th><th>التاريخ الهجري</th><th>الميلادي</th><th>الموعد</th><th>النوع</th><th>الجهة</th></tr></thead><tbody>${body}</tbody></table>`:'<div class="empty">لا مواعيد في هذا الفصل</div>'}
-   <footer>صدر من منصة إدارة المجمعات والحلق · ${hijri(todayISO())}</footer><script>document.fonts.ready.then(()=>setTimeout(()=>print(),300))<\/script></body></html>`);w.document.close()}
+  w.document.write(`<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><title>${esc(title)}</title><link href="https://fonts.googleapis.com/css2?family=Readex+Pro:wght@400;600;700&display=swap" rel="stylesheet">
+<style>@page{size:A4 landscape;margin:8mm 9mm}*{box-sizing:border-box}body{font-family:'Readex Pro',Tahoma,sans-serif;color:#14141F;margin:0;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.hd-band{display:flex;align-items:stretch;justify-content:space-between;background:#14141F;color:#fff;min-height:58px}.hd-band .tt{padding:8px 16px;display:flex;flex-direction:column;justify-content:center}.hd-band h1{margin:0;font-size:21px}.hd-band p{margin:3px 0 0;color:#C9A27E;font-size:12px;font-weight:600}
+.hd-band .lg{border-inline-start:1px solid #2c2c38;padding:6px 16px;display:flex;align-items:center}.hd-band img{height:44px}
+.strip{height:28px;background-repeat:repeat-x;background-size:auto 100%;background-position:right center;margin:3px 0 8px}
+table{width:100%;border-collapse:collapse;table-layout:fixed}
+.cal th,.cal td{border:1px solid #E1D6C8;vertical-align:top}.cal td.hd-cell{border:0;padding:0;height:auto;background:#fff}.cal thead th{background:#14141F;color:#fff;font-size:12px;padding:6px}.cal thead th:first-child{background:#B2845D;width:10%}
+.cal th.wk{background:#EADBCB;text-align:center;font-size:17px;font-weight:700;padding:5px 3px;vertical-align:middle;line-height:1.2}.cal th.wk em{display:block;font-style:normal;font-size:9.5px;color:#8A5A30;margin-top:2px}.cal th.wk small{display:block;font-size:8.5px;color:#777;font-weight:400}
+.cal td{height:50px;padding:3px 4px}.cal td.fri{background:#F2EEE7}.cal td.out .dt{opacity:.45}
+.dt{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:2px}.dt b{font-size:12.5px}.dt small{font-size:9px;color:#888}
+.ev{font-size:9px;font-weight:700;text-align:center;padding:1px 3px;margin-top:2px;line-height:1.3}
+.c-adm{background:#14141F;color:#fff}.c-sup{background:#B2845D;color:#fff}.c-fol{background:#fff;color:#14141F;border-top:1.5px solid #14141F;border-bottom:1.5px solid #14141F}.c-srv{background:#EADBCB;color:#14141F}.c-exm{background:#7A5332;color:#fff}.c-hol{background:#F4ECE0;color:#8A5A30}.c-gen{background:#E6E6EC;color:#14141F}.c-cx{background:#fff;color:#8A5A30;border:1.5px solid #B2845D}
+tr.band td{height:auto;padding:3px 4px}.bar{font-size:10px;font-weight:700;padding:2px 6px;margin:1px 0}
+tr.hol td{background:#F4ECE0;text-align:center;vertical-align:middle;height:44px}tr.hol td b{display:block;font-size:16px;color:#7A5332}tr.hol td span{font-size:10px;color:#8A5A30}
+tr{page-break-inside:avoid}thead{display:table-header-group}
+.legend{display:grid;grid-template-columns:repeat(${Math.max(1,used.size)},1fr);gap:0;border:1px solid #14141F;margin-top:10px;page-break-inside:avoid}.legend span{font-size:10px;font-weight:700;text-align:center;padding:3px;margin:3px}
+.p2{page-break-before:always}.p2 h2{margin:4px 0 0;font-size:19px}.p2 .note{font-size:10.5px;color:#777;margin:2px 0 8px}
+.sum th,.sum td{border:1px solid #E1D6C8;padding:7px 6px;text-align:center;vertical-align:middle}.sum thead th{background:#14141F;color:#fff;font-size:12px}.sum thead th.hd{background:#B2845D;width:17%}
+.sum tbody th{font-size:12.5px}.sum td b{font-size:13px;white-space:nowrap}.sum td i{font-style:normal;font-size:9.5px;color:#888;margin:0 3px}.sum td small{display:block;font-size:9px;color:#777}.sum td u{display:block;text-decoration:none;font-size:9.5px;font-weight:700;color:#8A5A30;margin-bottom:2px}
+.foot{font-size:9px;color:#999;margin-top:6px}</style></head><body>
+<table class="cal"><thead><tr><td colspan="8" class="hd-cell">${head}</td></tr><tr><th>الأسبوع</th>${DAYS.map(d=>`<th>${d}</th>`).join('')}</tr></thead><tbody>${rows.join('')}</tbody></table>
+${legend?`<div class="legend">${legend}</div>`:''}
+${sumT?`<section class="p2">${head}<h2>مواعيد الاجتماعات والبرامج</h2><p class="note">التاريخ الهجري أولًا ثم ما يوافقه بالميلادي، مع اسم اليوم</p>${sumT}</section>`:''}
+<p class="foot">صدر من منصة إدارة المجمعات والحلق · ${hijri(todayISO())}</p>
+<script>document.fonts.ready.then(()=>setTimeout(()=>print(),400))<\/script></body></html>`);w.document.close()}
+function calMonths(a,b,k){const f=k==='h'?fHmon:fGmon;const out=[];for(let d=a;d<=b;d=addDays(d,1)){const m=f.format(pd(d));if(!out.includes(m))out.push(m)}return out.join(' / ')}
 function eventCard(e){
   return `<div class="prog evt" onclick="${e.isVisit?'openVisit':'openEvent'}('${e.id}')" role="button" tabindex="0"><span class="dot"></span><div class="prog-b">
     <div class="prog-t">${esc(e.title)}</div>
