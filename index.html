@@ -675,6 +675,16 @@ td{border-bottom-color:var(--line)}
 .term-ctl{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
 .term-ctl .perm{margin:0}.term-ctl select{border:1px solid var(--line);background:var(--surface2);padding:6px 8px;border-radius:var(--r-s);font:inherit;max-width:130px}
 @media(max-width:760px){.term-ctl{grid-template-columns:1fr}}
+.pw-wrap{position:relative;display:block}.pw-wrap input{width:100%;box-sizing:border-box;padding-inline-end:44px}
+.pw-eye{position:absolute;top:50%;inset-inline-end:4px;transform:translateY(-50%);width:36px;height:36px;border:0;background:none;color:var(--muted);cursor:pointer;display:grid;place-items:center;border-radius:var(--r-s)}
+.pw-eye:hover{color:var(--ink);background:var(--hover)}.pw-eye svg{width:20px;height:20px}
+.pw-wrap input[dir=ltr]{padding-inline-end:12px;padding-left:44px}.pw-wrap input[dir=ltr]~.pw-eye{inset-inline-end:auto;left:4px}
+.pw-meter{display:none;margin:-4px 0 10px}.pw-meter.on{display:block}
+.pw-bar{height:6px;background:var(--line);border-radius:3px;overflow:hidden}.pw-bar i{display:block;height:100%;width:0;transition:width .2s,background .2s}
+.pw-meter[data-k="1"] .pw-bar i{width:25%;background:var(--bad)}.pw-meter[data-k="2"] .pw-bar i{width:50%;background:var(--warn)}.pw-meter[data-k="3"] .pw-bar i{width:75%;background:var(--ok)}.pw-meter[data-k="4"] .pw-bar i{width:100%;background:var(--ok)}
+.pw-lbl{display:block;font-size:12px;margin:4px 0 2px;color:var(--muted)}
+.pw-meter ul{list-style:none;margin:4px 0 0;padding:0;font-size:12.5px;line-height:1.7}.pw-meter li.ok{color:var(--ok)}.pw-meter li.no{color:var(--bad)}.pw-meter li.tip{color:var(--muted)}
+.pw-box{border:1px solid var(--line);border-radius:var(--r-m);padding:10px 12px;margin:6px 0 12px}.pw-box summary{cursor:pointer;font-weight:600}.pw-box[open] summary{margin-bottom:10px}
 </style>
 </head>
 <body>
@@ -845,7 +855,7 @@ function demoAs(){}
 function render(){
   const u=me();
   if(!u){$('#app').innerHTML=demoBar()+loginView();bindLogin();return}
-  if(u.mustChange){$('#app').innerHTML=demoBar()+pwChangeView(u);return}
+  if(u.mustChange){$('#app').innerHTML=demoBar()+pwChangeView(u);pwLive('np',u.username);return}
   if(!R.v)R.v=wideView()?'today':'home';
   if(isCx()&&R.v!=='home'&&!cxOn(CXV[R.v]||R.v)){R={v:'home',arg:{}}}
   const items=navItems();
@@ -868,18 +878,47 @@ function render(){
 
 /* ---------- كلمة المرور ---------- */
 const WEAK_PW=['123456','1234567','12345678','123456789','1234567890','000000','111111','password','qwerty','abc123','11223344','112233','654321','987654321'];
-function pwProblem(pw,un){if(pw.length<8)return 'كلمة المرور 8 أحرف أو أرقام على الأقل';if(WEAK_PW.includes(pw.toLowerCase())||/^(\d)\1+$/.test(pw))return 'كلمة المرور سهلة التخمين، اختر غيرها';if(un&&pw.toLowerCase().includes(String(un).toLowerCase()))return 'لا تجعل اسم المستخدم جزءاً من كلمة المرور';return ''}
+function pwSeq(pw){if(pw.length<4)return false;const c=[...pw].map(x=>x.charCodeAt(0));const d=c[1]-c[0];return Math.abs(d)===1&&c.every((x,i)=>!i||x-c[i-1]===d)}
+function pwRules(pw,un){const u=String(un||'').toLowerCase(),l=pw.toLowerCase();return[
+  ['len','8 أحرف أو أرقام على الأقل',pw.length>=8],
+  ['easy','ليست سهلة مثل 12345678 أو 11111111 أو abcdefgh',!!pw&&!WEAK_PW.includes(l)&&!/^(.)\1+$/.test(pw)&&!pwSeq(l)],
+  ['user','لا تحتوي اسم المستخدم',!!pw&&!(u&&l.includes(u))],
+  ['mix','تجمع بين أحرف وأرقام (يُنصح به)',/[a-z\u0600-\u06ff]/i.test(pw)&&/\d/.test(pw),true]]}
+function pwProblem(pw,un){const r=pwRules(pw,un).find(x=>!x[2]&&!x[3]);if(!r)return '';return r[0]==='len'?'كلمة المرور 8 أحرف أو أرقام على الأقل':r[0]==='easy'?'كلمة المرور سهلة التخمين، اختر غيرها':'لا تجعل اسم المستخدم جزءاً من كلمة المرور'}
+function pwStrength(pw,un){if(!pw)return 0;if(pwProblem(pw,un))return 1;let k=2;if(/[a-z\u0600-\u06ff]/i.test(pw)&&/\d/.test(pw))k++;if(pw.length>=10&&/[^a-z0-9\u0600-\u06ff]/i.test(pw)||pw.length>=12)k++;return Math.min(k,4)}
+/* حقول تغيير كلمة المرور: الحالية + الجديدة + التأكيد مع فحص حي */
+function pwFields(px,o){o=o||{};return `${o.current?`<div class="field"><label for="${px}c">كلمة المرور الحالية</label><input id="${px}c" type="password" dir="ltr" autocomplete="current-password"></div>`:''}
+  <div class="field"><label for="${px}1">${o.label||'كلمة المرور الجديدة'}</label><input id="${px}1" type="password" dir="ltr" autocomplete="new-password" ${o.ph?`placeholder="${o.ph}"`:''}></div>
+  <div class="field"><label for="${px}2">أعد كتابة كلمة المرور الجديدة</label><input id="${px}2" type="password" dir="ltr" autocomplete="new-password"></div>
+  <div class="pw-meter" id="${px}m"><div class="pw-bar"><i></i></div><span class="pw-lbl"></span><ul></ul></div>`}
+function pwLive(px,un){const a=$('#'+px+'1'),b=$('#'+px+'2');if(!a)return;const L=['','ضعيفة','مقبولة','جيدة','قوية'];
+  const upd=()=>{const v=a.value,m=$('#'+px+'m');if(!m)return;m.classList.toggle('on',!!(v||b.value));const k=pwStrength(v,un);m.dataset.k=k;m.querySelector('.pw-lbl').textContent=v?'قوة كلمة المرور: '+L[k]:'';
+    m.querySelector('ul').innerHTML=pwRules(v,un).map(r=>`<li class="${r[2]?'ok':r[3]?'tip':'no'}">${r[2]?'✓':r[3]?'•':'✗'} ${r[1]}</li>`).join('')+(b.value?`<li class="${b.value===v?'ok':'no'}">${b.value===v?'✓':'✗'} الكلمتان متطابقتان</li>`:'')};
+  a.oninput=upd;b.oninput=upd;upd()}
+function pwCheck(px,un,optional){const a=$('#'+px+'1').value,b=$('#'+px+'2').value,c=$('#'+px+'c');
+  if(!a&&!b&&optional)return {skip:true};
+  if(c&&!c.value)return {err:'اكتب كلمة المرور الحالية أولاً'};
+  const bad=pwProblem(a,un);if(bad)return {err:bad};if(a!==b)return {err:'كلمتا المرور غير متطابقتين'};
+  if(c&&c.value===a)return {err:'اختر كلمة مرور مختلفة عن الحالية'};
+  return {pw:a,cur:c?c.value:null}}
+async function pwApply(r,un){
+  if(r.cur!=null){const {error}=await sb.auth.signInWithPassword({email:un+DOMAIN,password:r.cur});if(error)throw new Error('كلمة المرور الحالية غير صحيحة')}
+  await q(sb.auth.updateUser({password:r.pw}));try{await sb.auth.signOut({scope:'others'})}catch(e){}}
+/* زر إظهار كلمة المرور لكل حقل */
+const EYE='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg>',EYE_OFF='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 3l18 18M10.6 5.1A10 10 0 0 1 12 5c6.5 0 10 7 10 7a17 17 0 0 1-3.2 4.2M6.6 6.6C3.8 8.4 2 12 2 12s3.5 7 10 7c1.8 0 3.4-.5 4.8-1.3M9.9 9.9a3 3 0 0 0 4.2 4.2"/></svg>';
+function pwEyes(root){(root||document).querySelectorAll('input[type=password]:not([data-eye])').forEach(i=>{i.dataset.eye='1';const w=document.createElement('span');w.className='pw-wrap';i.parentNode.insertBefore(w,i);w.appendChild(i);
+  const b=document.createElement('button');b.type='button';b.className='pw-eye';b.setAttribute('aria-label','إظهار كلمة المرور');b.title='إظهار كلمة المرور';b.innerHTML=EYE;
+  b.onclick=()=>{const show=i.type==='password';i.type=show?'text':'password';b.innerHTML=show?EYE_OFF:EYE;b.title=show?'إخفاء كلمة المرور':'إظهار كلمة المرور';b.setAttribute('aria-label',b.title);i.focus()};w.appendChild(b)})}
+new MutationObserver(()=>pwEyes()).observe(document.documentElement,{childList:true,subtree:true});
 function pwChangeView(u){return `<div class="login-page"><div class="login" style="grid-template-columns:1fr"><div class="login-box" style="justify-self:center">
   <h1>غيّر كلمة المرور</h1><p class="sub">لحماية حسابك وبيانات المجمعات، اختر كلمة مرور جديدة قبل المتابعة. لا تشاركها مع أحد.</p>
-  <div class="field"><label for="np1">كلمة المرور الجديدة</label><input id="np1" type="password" dir="ltr" autocomplete="new-password"></div>
-  <div class="field"><label for="np2">أعد كتابتها</label><input id="np2" type="password" dir="ltr" autocomplete="new-password"></div>
-  <p class="small" style="color:#43434C;margin:0 0 6px">8 أحرف أو أرقام على الأقل، ولا تكون سهلة مثل 12345678.</p>
+  ${pwFields('np')}
   <p id="nperr" class="small" style="color:#A3322A;min-height:1.4em;margin:0 0 8px"></p>
   <button class="btn pri block" id="npbtn" onclick="pwChangeSave()">حفظ كلمة المرور والمتابعة</button>
   <button class="btn block" style="margin-top:8px" onclick="logout()">خروج</button></div></div></div>`}
-async function pwChangeSave(){const u=me();const a=$('#np1').value,b2=$('#np2').value;const bad=pwProblem(a,u.username)||(a!==b2?'كلمتا المرور غير متطابقتين':'');
-  if(bad){$('#nperr').textContent=bad;return}$('#npbtn').disabled=true;
-  try{await q(sb.auth.updateUser({password:a}));await q(sb.rpc('clear_must_change'));u.mustChange=false;toast('حُفظت كلمة المرور الجديدة');await refresh()}
+async function pwChangeSave(){const u=me();const r=pwCheck('np',u.username);
+  if(r.err){$('#nperr').textContent=r.err;return}const a=r.pw;$('#npbtn').disabled=true;
+  try{await q(sb.auth.updateUser({password:a}));try{await sb.auth.signOut({scope:'others'})}catch(e){}await q(sb.rpc('clear_must_change'));u.mustChange=false;toast('حُفظت كلمة المرور الجديدة');await refresh()}
   catch(e){$('#nperr').textContent=/same/i.test(String(e?.message))?'اختر كلمة مرور مختلفة عن الحالية':errMsg(e);$('#npbtn').disabled=false}}
 
 /* ---------- login ---------- */
@@ -1320,6 +1359,7 @@ function editDept(did){
    <p class="small muted" style="margin:0">كل قسم يستطيع إضافة مواعيده في تقويم المجمعات.</p>`,
   [[did?'حفظ':'إضافة القسم','pri',async()=>{const name=$('#dn').value.trim(),un=$('#du').value.trim().toLowerCase(),pw=$('#dw').value;
     if(!name||!un||(!did&&pw.length<6)||(pw&&pw.length<6)){toast('أكمل اسم القسم واسم المستخدم وكلمة مرور من 6 أحرف');return false}
+    if(pw&&pw!=='123456'&&pwProblem(pw,un)){toast(pwProblem(pw,un));return false}
     if(!/^[a-z0-9._-]+$/.test(un)){toast('اسم المستخدم بالأحرف الإنجليزية والأرقام فقط');return false}
     if(S.users.some(x=>x.username===un&&x!==u)){toast('اسم المستخدم مستخدم لحساب آخر');return false}
     const perms={};document.querySelectorAll('[data-perm]').forEach(i=>perms[i.dataset.perm]=i.checked);
@@ -1351,6 +1391,7 @@ function editComplex(id){
     const name=$('#cn').value.trim(),mn=$('#an').value.trim(),un=$('#au').value.trim().toLowerCase(),pw=$('#aw').value;
     if(!name||!un){toast('أكمل اسم المجمع واسم المستخدم');return false}
     if((!um&&pw.length<6)||(pw&&pw.length<6)){toast('كلمة المرور 6 أحرف على الأقل');return false}
+    if(pw&&pw!=='123456'&&pwProblem(pw,un)){toast(pwProblem(pw,un));return false}
     if(!/^[a-z0-9._-]+$/.test(un)){toast('اسم المستخدم بالأرقام والأحرف الإنجليزية فقط');return false}
     if(S.users.some(x=>x.username===un&&x.id!==um?.id)){toast('اسم المستخدم مستخدم لحساب آخر');return false}
     const info={name,phone:$('#cp').value.trim(),manager:mn,logo:newLogo};
@@ -1407,12 +1448,13 @@ function myAccount(){
   modal('حسابي',`<p class="small muted" style="margin-top:0">${esc(u.role==='complex'?subLabel(u)+' – '+c.name:deptName(u.deptId))} · اسم المستخدم: <span dir="ltr">${esc(u.username)}</span></p>
    <div class="field"><label for="myn">${u.role==='complex'?'اسم '+subLabel(u):'اسم المسؤول'}</label><input id="myn" value="${esc(userName(u))}"></div>
    ${c&&u.sub==='manager'?`<div class="field"><label for="myp">جوال المجمع</label><input id="myp" dir="ltr" value="${esc(c.phone)}"></div>`:''}
-   <div class="field"><label for="myw">كلمة مرور جديدة</label><input id="myw" type="password" dir="ltr" placeholder="اتركها فارغة للإبقاء على الحالية"></div>
+   <details class="pw-box"><summary>تغيير كلمة المرور</summary>${pwFields('myw',{current:true})}</details>
    <div class="field"><label>توقيعي المحفوظ (يُستخدم في الطلبات الإلكترونية)</label>${sigPad('mysig',u.sig||'')}</div>`,
-  [['حفظ','pri',async()=>{const nm=$('#myn').value.trim(),pw=$('#myw').value;if(pw&&pwProblem(pw,u.username)){toast(pwProblem(pw,u.username));return false}
+  [['حفظ','pri',async()=>{const nm=$('#myn').value.trim();const pr=pwCheck('myw',u.username,true);if(pr.err){toast(pr.err);return false}
+    if(!pr.skip)await pwApply(pr,u.username);
     if(u.role==='complex'&&(u.sub==='secretary'||u.sub==='assistant'))await q(sb.rpc('update_my_name',{p_name:nm}));
     else await q(sb.rpc('update_my_profile',{p_name:nm,p_phone:$('#myp')?$('#myp').value.trim():null}));
-    if(pw)await q(sb.auth.updateUser({password:pw}));const ns=sigVal('mysig');if(ns)await saveMySig(ns);toast('حُفظت بيانات الحساب');await refresh();return true}]]);setTimeout(()=>sigInit('mysig'),0);
+    const ns=sigVal('mysig');if(ns)await saveMySig(ns);toast(pr.skip?'حُفظت بيانات الحساب':'حُفظت بيانات الحساب وكلمة المرور الجديدة');await refresh();return true}]]);setTimeout(()=>{sigInit('mysig');pwLive('myw',u.username)},0);
 }
 
 /* ---------- visits ---------- */
@@ -1601,15 +1643,15 @@ function vSettings(){
    <div class="field"><label for="st">عدد المجمعات المستهدفة</label><input id="st" type="number" min="1" value="${S.settings.target}"></div>
    </div><p class="small muted">الشعار والألوان والخط مأخوذة من الدليل الإرشادي لهوية «جمعية مدكر».</p>
    <button class="btn pri" onclick="saveSettings()">حفظ الهوية</button></section>
-  <section class="panel"><h3>${isAdmin()?'حساب مدير النظام':'حسابي'}</h3><div class="grid2"><div class="field"><label for="au">اسم المستخدم</label><input id="au" dir="ltr" value="${esc(me().username)}"></div><div class="field"><label for="ap">كلمة المرور الجديدة</label><input id="ap" dir="ltr" type="password" placeholder="اتركه فارغاً للإبقاء"></div></div>
+  <section class="panel"><h3>${isAdmin()?'حساب مدير النظام':'حسابي'}</h3><div class="grid2"><div class="field"><label for="au">اسم المستخدم</label><input id="au" dir="ltr" value="${esc(me().username)}"></div></div><details class="pw-box"><summary>تغيير كلمة المرور</summary>${pwFields('ap',{current:true})}</details>
    <button class="btn" onclick="saveAdmin()">حفظ الحساب</button></section>
 `;
 }
 function ask(title,msg,ok,cb,inputLabel,def){modal(esc(title),(msg?`<p style="margin-top:0">${esc(msg)}</p>`:'')+(inputLabel?`<div class="field"><label for="askv">${esc(inputLabel)}</label><input id="askv" value="${esc(def||'')}"></div>`:''),[[ok,'pri',async()=>{const v=inputLabel?$('#askv').value.trim():true;closeModal();busy(true);try{await cb(v)}catch(e){toast(errMsg(e))}busy(false);return false}],['إلغاء','',()=>true]])}
 async function saveSettings(){busy(true);try{await q(sb.from('settings').update({org:$('#so').value.trim()||S.settings.org,dept:$('#sd').value.trim(),target:Math.max(1,+$('#st').value||18)}).eq('id',1));toast('حُفظت الهوية');await refresh()}catch(e){toast(errMsg(e))}busy(false)}
-async function saveAdmin(){const u=me();const un=$('#au').value.trim().toLowerCase(),pw=$('#ap').value;if(!un)return;if(pw&&pw.length<6){toast('كلمة المرور 6 أحرف على الأقل');return}
+async function saveAdmin(){const u=me();const un=$('#au').value.trim().toLowerCase();if(!un)return;const pr=pwCheck('ap',u.username,true);if(pr.err){toast(pr.err);return}
   busy(true);try{if(un!==u.username){if(!can('accounts'))throw new Error('تغيير اسم المستخدم يحتاج صلاحية الحسابات');await q(sb.rpc('admin_set_login',{p_user:u.id,p_username:un,p_password:''}))}
-  if(pw)await q(sb.auth.updateUser({password:pw}));toast('حُفظ الحساب');await refresh()}catch(e){toast(errMsg(e))}busy(false)}
+  if(!pr.skip)await pwApply(pr,u.username);toast(pr.skip?'حُفظ الحساب':'حُفظ الحساب وكلمة المرور الجديدة');await refresh()}catch(e){toast(errMsg(e))}busy(false)}
 async function setTerm(id,row){busy(true);try{await q(sb.from('terms').update(row).eq('id',id));toast('حُفظ');await refresh()}catch(e){toast(errMsg(e))}busy(false)}
 async function setTermPhase(id,v){busy(true);try{
   if(v==='cur'){await q(sb.from('terms').update({active:false}).neq('id',id));await q(sb.from('terms').update({active:true,upcoming:false}).eq('id',id))}
