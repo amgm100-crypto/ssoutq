@@ -685,6 +685,11 @@ td{border-bottom-color:var(--line)}
 .pw-lbl{display:block;font-size:12px;margin:4px 0 2px;color:var(--muted)}
 .pw-meter ul{list-style:none;margin:4px 0 0;padding:0;font-size:12.5px;line-height:1.7}.pw-meter li.ok{color:var(--ok)}.pw-meter li.no{color:var(--bad)}.pw-meter li.tip{color:var(--muted)}
 .pw-box{border:1px solid var(--line);border-radius:var(--r-m);padding:10px 12px;margin:6px 0 12px}.pw-box summary{cursor:pointer;font-weight:600}.pw-box[open] summary{margin-bottom:10px}
+.other-in{margin-top:6px}.other-in input{width:100%}
+.seg3{display:flex;gap:6px;flex-wrap:wrap}.seg3 label{flex:1;min-width:110px;cursor:pointer}.seg3 input{position:absolute;opacity:0;pointer-events:none}
+.seg3 span{display:block;text-align:center;padding:10px 8px;border:1px solid var(--line);border-radius:var(--r-m);background:var(--surface2);font-weight:600;font-size:14px}
+.seg3 input:checked+span{background:var(--primary);border-color:var(--primary);color:var(--primary-ink)}.seg3 input:focus-visible+span{box-shadow:var(--ring)}
+.day-chips{display:flex;flex-wrap:wrap;gap:6px;min-height:28px}.day-chips .chip{display:inline-flex;align-items:center;gap:6px}.day-chips .chip button{border:0;background:none;cursor:pointer;font-size:15px;line-height:1;color:var(--bad);padding:0 2px}
 </style>
 </head>
 <body>
@@ -695,7 +700,12 @@ td{border-bottom-color:var(--line)}
    نسخة معاينة: البيانات محفوظة في هذا المتصفح فقط
    ========================================================= */
 const CATS=['برنامج','لقاء','حفل','اختبار','اجتماع','أخرى'];
-const STAGES=['تمهيدي','ابتدائي','متوسط','ثانوي','جامعي','الكبار','جميع المراحل','المعلمون والعاملون'];
+const STAGES=['تمهيدي','ابتدائي','متوسط','ثانوي','جامعي','الكبار','جميع المراحل','المعلمون والعاملون','أخرى'];
+/* قائمة مع «أخرى» وخانة كتابة تحتها */
+function selOther(id,label,list,val,req,ph){const known=list.filter(x=>x!=='أخرى');const isO=!!val&&!known.includes(val);
+  return `<div class="field"><label for="${id}">${label}${req||''}</label><select id="${id}" onchange="const o=document.getElementById('${id}_o');o.classList.toggle('hidden',this.value!=='أخرى');if(this.value==='أخرى')o.querySelector('input').focus()"><option value="">${req?'اختر':'—'}</option>${list.map(c=>`<option ${c===(isO?'أخرى':val)?'selected':''}>${c}</option>`).join('')}</select>
+   <div id="${id}_o" class="other-in ${isO||val==='أخرى'?'':'hidden'}"><input id="${id}_t" value="${isO?esc(val):''}" placeholder="${ph||'اكتب هنا'}"></div></div>`}
+function selOtherVal(id){const v=$('#'+id).value;return v==='أخرى'?($('#'+id+'_t').value.trim()||''):v}
 const KINDS=['فردي','جماعي'];
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -1024,11 +1034,11 @@ function editEvent(id,d0){
    ${can('events')?`<div class="field"><label for="ed">الجهة</label><select id="ed">${S.departments.map(d=>`<option value="${d.id}" ${d.id===e.deptId?'selected':''}>${esc(d.name)}</option>`).join('')}</select></div>`:`<p class="small muted" style="margin-top:0">الجهة: <b>${esc(deptName(e.deptId))}</b></p>`}
    <div class="field"><label for="et">العنوان${req}</label><input id="et" value="${esc(e.title)}"></div>
    <div class="grid2">
-    <div class="field"><label for="ey">نوع البرنامج${req}</label><select id="ey">${CATS.map(c=>`<option ${c===e.type?'selected':''}>${c}</option>`).join('')}</select></div>
+    ${selOther('ey','نوع البرنامج',CATS,e.type,req,'اكتب نوع البرنامج')}
     <div class="field"><label for="eb">عدد المستفيدين</label><input id="eb" type="number" min="0" value="${esc(e.benef)}"></div>
     <div class="field"><label for="es">التاريخ${req}</label><input id="es" type="date" value="${e.start}"><span class="hint" id="esh">${hijri(e.start)}</span></div>
     <div class="field"><label for="ee">ينتهي في (إن امتد أكثر من يوم)</label><input id="ee" type="date" value="${e.end&&e.end!==e.start?e.end:''}"><span class="hint" id="eeh">${e.end&&e.end!==e.start?hijri(e.end):''}</span></div>
-    <div class="field"><label for="est">المرحلة</label><select id="est"><option value="">—</option>${STAGES.map(c=>`<option ${c===e.stage?'selected':''}>${c}</option>`).join('')}</select></div>
+    ${selOther('est','المرحلة',STAGES,e.stage,'','اكتب المرحلة')}
     <div class="field"><label for="ek">فردي أو جماعي</label><select id="ek"><option value="">—</option>${KINDS.map(c=>`<option ${c===e.kind?'selected':''}>${c}</option>`).join('')}</select></div>
    </div>
    <div class="field"><label>المجمعات المعنية <button type="button" class="btn sm" style="margin-inline-start:8px" onclick="document.querySelectorAll('#ec input').forEach(i=>i.checked=false)">جميع المجمعات</button></label>
@@ -1037,7 +1047,7 @@ function editEvent(id,d0){
    <div class="field"><label for="ex">الوصف</label><textarea id="ex">${esc(e.desc)}</textarea></div>
    <div class="field"><label for="eg">الأهداف</label><textarea id="eg">${esc(e.goal)}</textarea></div>`,
   [[id?'حفظ':'إضافة الموعد','pri',async()=>{
-    const v={deptId:can('events')?$('#ed').value:e.deptId,title:$('#et').value.trim(),type:$('#ey').value,start:$('#es').value,end:$('#ee').value||$('#es').value,complexIds:[...document.querySelectorAll('#ec input:checked')].map(i=>i.value),desc:$('#ex').value.trim(),goal:$('#eg').value.trim(),stage:$('#est').value,kind:$('#ek').value,benef:parseInt($('#eb').value,10)||''};
+    const v={deptId:can('events')?$('#ed').value:e.deptId,title:$('#et').value.trim(),type:selOtherVal('ey')||'برنامج',start:$('#es').value,end:$('#ee').value||$('#es').value,complexIds:[...document.querySelectorAll('#ec input:checked')].map(i=>i.value),desc:$('#ex').value.trim(),goal:$('#eg').value.trim(),stage:selOtherVal('est'),kind:$('#ek').value,benef:parseInt($('#eb').value,10)||''};
     if(!v.title||!v.start){toast('اكتب العنوان والتاريخ');return false}
     if(v.end<v.start){toast('تاريخ النهاية قبل البداية');return false}
     const row={dept_id:v.deptId,title:v.title,type:v.type,start_date:v.start,end_date:v.end,complex_ids:v.complexIds,descr:v.desc,goal:v.goal,stage:v.stage,kind:v.kind,benef:v.benef||null};
@@ -1145,32 +1155,49 @@ function editProgram(id,cid,tid,d0){
   const p=id?S.programs.find(x=>x.id===id):{title:'',category:'',stage:'',kind:'',desc:'',goal:'',benef:'',start:d0||todayISO(),end:''};
   const term=S.terms.find(t=>t.id===(p.termId||tid));
   const req='<span style="color:var(--bad)"> *</span>';
+  const mode0=p.end&&p.end!==p.start?'range':'one';let days=id?[]:[p.start];
   modal(id?'تعديل البرنامج':'إضافة برنامج',`
    <div class="field"><label for="pt">اسم البرنامج${req}</label><input id="pt" value="${esc(p.title)}"></div>
    <div class="grid2">
-    <div class="field"><label for="pst">المرحلة${req}</label><select id="pst"><option value="">اختر المرحلة</option>${STAGES.map(c=>`<option ${c===p.stage?'selected':''}>${c}</option>`).join('')}</select></div>
+    ${selOther('pst','المرحلة',STAGES,p.stage,req,'اكتب المرحلة')}
     <div class="field"><label>فردي أو جماعي</label><div class="row" style="min-height:42px">${KINDS.map(k=>`<label class="row" style="font-weight:500;color:var(--ink)"><input type="radio" name="pk" value="${k}" ${k===p.kind?'checked':''}> ${k}</label>`).join('')}</div></div>
    </div>
    <div class="field"><label for="pd">وصف البرنامج</label><textarea id="pd" placeholder="ماذا سيحدث في البرنامج، ومتى، وأين">${esc(p.desc)}</textarea></div>
    <div class="field"><label for="pgo">أهداف البرنامج</label><textarea id="pgo" placeholder="هدف في كل سطر">${esc(p.goal)}</textarea></div>
    <div class="grid2">
     <div class="field"> <label for="pb">عدد المستفيدين</label><input id="pb" type="number" min="0" inputmode="numeric" value="${esc(p.benef)}"></div>
-    <div class="field"><label for="pc">نوع البرنامج</label><select id="pc"><option value="">—</option>${CATS.map(c=>`<option ${c===p.category?'selected':''}>${c}</option>`).join('')}</select></div>
-    <div class="field"><label for="ps">تاريخ التنفيذ${req}</label><input id="ps" type="date" min="${term.start}" max="${term.end}" value="${p.start}"><span class="hint" id="psh">${hijri(p.start)}</span></div>
-    <div class="field"><label for="pe">ينتهي في (إن امتد أكثر من يوم)</label><input id="pe" type="date" min="${term.start}" max="${term.end}" value="${p.end&&p.end!==p.start?p.end:''}"><span class="hint" id="peh">${p.end&&p.end!==p.start?hijri(p.end):''}</span></div>
+    ${selOther('pc','نوع البرنامج',CATS,p.category,'','اكتب نوع البرنامج')}
    </div>
-   <p class="small muted" style="margin:0">الفصل: ${hijri(term.start)} – ${hijri(term.end)}</p>`,
+   <div class="field"><label>مدة البرنامج${req}</label>
+    <div class="seg3" role="radiogroup">${[['one','يوم واحد'],['range','أيام متتالية']].concat(id?[]:[['multi','أيام متفرقة']]).map(([k,l])=>`<label><input type="radio" name="pm" value="${k}" ${k===mode0?'checked':''}><span>${l}</span></label>`).join('')}</div></div>
+   <div id="pm_one" class="grid2"><div class="field"><label for="ps">${'تاريخ التنفيذ'}</label><input id="ps" type="date" min="${term.start}" max="${term.end}" value="${p.start}"><span class="hint" id="psh">${hijri(p.start)}</span></div>
+    <div class="field" id="pm_end"><label for="pe">إلى تاريخ</label><input id="pe" type="date" min="${term.start}" max="${term.end}" value="${p.end&&p.end!==p.start?p.end:''}"><span class="hint" id="peh">${p.end&&p.end!==p.start?hijri(p.end):''}</span></div></div>
+   <div id="pm_multi" class="hidden"><div class="field"><label for="pmd">اختر الأيام واحدًا بعد الآخر</label><div class="row" style="flex-wrap:nowrap"><input id="pmd" type="date" min="${term.start}" max="${term.end}" value="${p.start}" style="flex:1"><button type="button" class="btn" id="pmadd">${I.plus}إضافة اليوم</button></div></div>
+    <div class="day-chips" id="pmchips"></div><p class="small muted" style="margin:4px 0 0">يُسجَّل البرنامج في كل يوم تختاره، ولكل يوم شواهده.</p></div>
+   <p class="small muted" style="margin:8px 0 0">الفصل: ${hijri(term.start)} – ${hijri(term.end)}</p>`,
    [[id?'حفظ التعديل':'إضافة البرنامج','pri',async()=>{
-      const v={title:$('#pt').value.trim(),stage:$('#pst').value,kind:document.querySelector('input[name=pk]:checked')?.value||'',desc:$('#pd').value.trim(),goal:$('#pgo').value.trim(),benef:parseInt($('#pb').value,10)||0,category:$('#pc').value,start:$('#ps').value,end:$('#pe').value||$('#ps').value};
-      const miss=[!v.title&&'اسم البرنامج',!v.stage&&'المرحلة',!v.start&&'التاريخ'].filter(Boolean);
+      const mode=document.querySelector('input[name=pm]:checked')?.value||'one';
+      const v={title:$('#pt').value.trim(),stage:selOtherVal('pst'),kind:document.querySelector('input[name=pk]:checked')?.value||'',desc:$('#pd').value.trim(),goal:$('#pgo').value.trim(),benef:parseInt($('#pb').value,10)||0,category:selOtherVal('pc'),start:$('#ps').value,end:mode==='range'?$('#pe').value:$('#ps').value};
+      if($('#pst').value==='أخرى'&&!v.stage){toast('اكتب المرحلة');return false}
+      if($('#pc').value==='أخرى'&&!v.category){toast('اكتب نوع البرنامج');return false}
+      const miss=[!v.title&&'اسم البرنامج',!v.stage&&'المرحلة'].filter(Boolean);
       if(miss.length){toast('أكمل: '+miss.join('، '));return false}
-      if(v.start<term.start||v.end>term.end){toast('التاريخ خارج أيام الفصل الدراسي');return false}
-      if(v.end<v.start){toast('تاريخ النهاية قبل البداية');return false}
-      const row={title:v.title,category:v.category,stage:v.stage,kind:v.kind,descr:v.desc,goal:v.goal,benef:v.benef||null,start_date:v.start,end_date:v.end};
-      if(id)await q(sb.from('programs').update(row).eq('id',id));
-      else{await q(sb.from('programs').insert(Object.assign({complex_id:cid,term_id:tid},row)));if(!planOf(cid,tid))await q(sb.from('plans').insert({complex_id:cid,term_id:tid,status:'draft'}))}
-      toast(id?'حُفظ التعديل':'أُضيف البرنامج');await refresh();return true}]],true);
+      let dates;
+      if(mode==='multi'){dates=days.slice().sort();if(!dates.length){toast('اختر يومًا واحدًا على الأقل');return false}}
+      else{if(!v.start){toast('اختر تاريخ التنفيذ');return false}
+        if(mode==='range'&&(!v.end||v.end<=v.start)){toast('اختر تاريخ نهاية بعد تاريخ البداية');return false}
+        if(v.start<term.start||v.end>term.end){toast('التاريخ خارج أيام الفصل الدراسي');return false}}
+      const base={title:v.title,category:v.category,stage:v.stage,kind:v.kind,descr:v.desc,goal:v.goal,benef:v.benef||null};
+      if(id)await q(sb.from('programs').update(Object.assign({start_date:v.start,end_date:v.end},base)).eq('id',id));
+      else{const rows=(mode==='multi'?dates.map(d=>[d,d]):[[v.start,v.end]]).map(([a,b])=>Object.assign({complex_id:cid,term_id:tid,start_date:a,end_date:b},base));
+        await q(sb.from('programs').insert(rows));if(!planOf(cid,tid))await q(sb.from('plans').insert({complex_id:cid,term_id:tid,status:'draft'}))}
+      toast(id?'حُفظ التعديل':(mode==='multi'&&dates.length>1?`أُضيف البرنامج في ${dates.length} أيام`:'أُضيف البرنامج'));await refresh();return true}]],true);
   ['ps','pe'].forEach(k=>$('#'+k).oninput=e=>$('#'+k+'h').textContent=hijri(e.target.value));
+  const chips=()=>{$('#pmchips').innerHTML=days.slice().sort().map(d=>`<span class="chip">${dayName(d)} ${hijriS(d)}<button type="button" aria-label="حذف اليوم" data-d="${d}">×</button></span>`).join('')||'<span class="small muted">لم تُختر أيام بعد</span>';
+    $('#pmchips').querySelectorAll('button').forEach(b=>b.onclick=()=>{days=days.filter(x=>x!==b.dataset.d);chips()})};
+  $('#pmadd').onclick=()=>{const d=$('#pmd').value;if(!d)return;if(d<term.start||d>term.end){toast('اليوم خارج أيام الفصل الدراسي');return}if(!days.includes(d))days.push(d);chips()};
+  const setMode=()=>{const m=document.querySelector('input[name=pm]:checked')?.value||'one';$('#pm_one').classList.toggle('hidden',m==='multi');$('#pm_multi').classList.toggle('hidden',m!=='multi');$('#pm_end').classList.toggle('hidden',m!=='range');$('label[for=ps]').textContent=m==='range'?'من تاريخ':'تاريخ التنفيذ';if(m==='multi')chips()};
+  document.querySelectorAll('input[name=pm]').forEach(r=>r.onchange=setMode);setMode();
 }
 function openProgram(id){
   const p=S.programs.find(x=>x.id===id);if(!p)return;
