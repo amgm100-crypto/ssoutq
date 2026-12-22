@@ -696,6 +696,15 @@ td{border-bottom-color:var(--line)}
 .seg3 span{display:block;text-align:center;padding:10px 8px;border:1px solid var(--line);border-radius:var(--r-m);background:var(--surface2);font-weight:600;font-size:14px}
 .seg3 input:checked+span{background:var(--primary);border-color:var(--primary);color:var(--primary-ink)}.seg3 input:focus-visible+span{box-shadow:var(--ring)}
 .day-chips{display:flex;flex-wrap:wrap;gap:6px;min-height:28px}.day-chips .chip{display:inline-flex;align-items:center;gap:6px}.day-chips .chip button{border:0;background:none;cursor:pointer;font-size:15px;line-height:1;color:var(--bad);padding:0 2px}
+.vtabs{flex-wrap:wrap}
+.cal.cal-t8{grid-template-columns:76px repeat(7,minmax(0,1fr))}.cal-t8 .cal-wk{grid-column:2/-1}
+.cal-wl{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;background:#EFE4D6;border-bottom:1px solid var(--line);border-inline-end:1px solid var(--line);padding:4px 2px;text-align:center}
+.cal-wl b{font-size:20px;line-height:1.1;color:var(--ink)}.cal-wl span{font-size:10.5px;color:#8A5A30;font-weight:600}.cal-wl small{font-size:9.5px;color:var(--muted)}
+.cal-wl.brk{background:#F6EEE2}.cal-wl.brk b{color:#B2845D}.cal-wl.now{background:var(--primary);}.cal-wl.now b,.cal-wl.now span,.cal-wl.now small{color:var(--primary-ink)}
+.wk-sub{display:block;font-size:12px;font-weight:500;color:var(--muted);margin-top:2px}
+.wk-day{border:1px solid var(--line);border-radius:var(--r-m);padding:10px 12px;margin-bottom:8px;background:var(--surface)}.wk-day.today{border-color:var(--gold);box-shadow:inset 3px 0 0 var(--gold)}.wk-day.we{background:var(--bg)}
+.wk-h{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:6px;flex-wrap:wrap}
+@media (max-width:700px){.cal.cal-t8{grid-template-columns:44px repeat(7,minmax(0,1fr))}.cal-wl b{font-size:15px}.cal-wl span,.cal-wl small{display:none}}
 </style>
 </head>
 <body>
@@ -754,7 +763,7 @@ async function loadAll(){
   S.plans=plans.map(p=>({id:p.id,complexId:p.complex_id,termId:p.term_id,status:p.status,note:p.note}));
   S.programs=progs.map(p=>({id:p.id,complexId:p.complex_id,termId:p.term_id,title:p.title,category:p.category,stage:p.stage,kind:p.kind,desc:p.descr,goal:p.goal,benef:p.benef??'',start:p.start_date,end:p.end_date,status:p.status,reason:p.reason,note:p.note}));
   S.evidence=evs.map(e=>({id:e.id,programId:e.program_id,complexId:e.complex_id,name:e.name,type:e.type,path:e.path,caption:e.caption,at:(e.created_at||'').slice(0,10)}));
-  S.events=events.map(e=>({id:e.id,deptId:e.dept_id,title:e.title,type:e.type,start:e.start_date,end:e.end_date,complexIds:e.complex_ids||[],desc:e.descr,goal:e.goal,stage:e.stage,kind:e.kind,benef:e.benef??''}));
+  S.events=events.map(e=>({id:e.id,deptId:e.dept_id,createdBy:e.created_by,title:e.title,type:e.type,start:e.start_date,end:e.end_date,complexIds:e.complex_ids||[],desc:e.descr,goal:e.goal,stage:e.stage,kind:e.kind,benef:e.benef??''}));
   S.visits=visits.map(v=>({id:v.id,complexId:v.complex_id,deptId:v.dept_id,date:v.date,type:v.type,visitor:v.visitor,purpose:v.purpose,notes:v.notes,reply:v.reply}));
   S.meetings=meets.map(m=>({id:m.id,title:m.title,date:m.date,type:m.type,complexIds:m.complex_ids||[],attendees:m.attendees,agenda:m.agenda,minutes:m.minutes,decisions:decs.filter(d=>d.meeting_id===m.id).map(d=>({id:d.id,text:d.text,complexId:d.complex_id,owner:d.owner,due:d.due||'',status:d.status,note:d.note}))}));
   S.wisam=Object.assign({asOf:'',source:'',kpi:{},rows:[]},wis?.data||{});
@@ -776,7 +785,7 @@ const uid=()=>crypto.randomUUID?crypto.randomUUID():'x'+Math.random().toString(3
 function busy(on){let b=$('#busy');if(on){if(!b){b=document.createElement('div');b.id='busy';b.innerHTML='<i></i>';document.body.appendChild(b)}}else b?.remove()}
 const isAdmin=()=>me()?.role==='admin';
 const isDept=()=>me()?.role==='dept';
-const PERMS=[['plans','الخطط','اعتماد خطط المجمعات أو إعادتها'],['accounts','الحسابات','إدارة حسابات المجمعات والأقسام'],['wisam','وسام','تحديث الإحصائيات أو رفع ملفها'],['events','المواعيد والزيارات','إضافتها وتعديلها لأي جهة'],['meetings','الاجتماعات والمحاضر','إضافة المحاضر ومتابعة كل القرارات'],['reports','التقارير','تقارير كل المجمعات'],['competition','مسابقة الملك سلمان','إدارة اللجان والمتسابقين والمحكّمين والنتائج'],['deptprog','برامج القسم','إضافة برامج القسم من التقويم بالضغط على اليوم'],['oplan','الخطة التشغيلية','بناء خطة الإدارة في منهاج وتعديلها (الاطلاع متاح لكل الأقسام)'],['settings','الإعدادات','التقويم الدراسي والهوية']];
+const PERMS=[['plans','الخطط','اعتماد خطط المجمعات أو إعادتها'],['accounts','الحسابات','إدارة حسابات المجمعات والأقسام'],['wisam','وسام','تحديث الإحصائيات أو رفع ملفها'],['events','المواعيد والزيارات','إضافتها وتعديلها لأي جهة'],['meetings','الاجتماعات والمحاضر','إضافة المحاضر ومتابعة كل القرارات'],['reports','التقارير','تقارير كل المجمعات'],['competition','مسابقة الملك سلمان','إدارة اللجان والمتسابقين والمحكّمين والنتائج'],['evidence','الشواهد','استعراض شواهد المجمعات وتصديرها'],['deptprog','برامج القسم','إضافة برامج القسم من التقويم بالضغط على اليوم'],['oplan','الخطة التشغيلية','بناء خطة الإدارة في منهاج وتعديلها (الاطلاع متاح لكل الأقسام)'],['settings','الإعدادات','التقويم الدراسي والهوية']];
 const can=p=>isAdmin()||!!me()?.perms?.[p];
 const isCx=()=>me()?.role==='complex';
 const CXP=[['requests','الطلبات','الطلبات الإلكترونية للمجمع'],['myplan','خطتي','الخطة الفصلية ومتابعتها'],['evidence','الشواهد','رفع الشواهد واستعراضها'],['wisam','وسام','إحصائيات وسام'],['kc','مسابقة الملك سلمان','صفحة المسابقة'],['visits','الزيارات','الزيارات الإشرافية'],['meetings','الاجتماعات','الاجتماعات والمحاضر'],['reports','التقرير','تقرير المجمع']];
@@ -790,7 +799,7 @@ const wideView=()=>isAdmin()||isDept();
 const myDept=()=>me()?.deptId||S.departments.find(d=>d.system&&d.sort===0)?.id;
 const deptName=id=>S.departments.find(d=>d.id===id)?.name||'—';
 const evVisible=e=>wideView()||!e.complexIds.length||e.complexIds.includes(me().complexId);
-const canEditEvent=e=>can('events')||(isDept()&&can('deptprog')&&e.deptId===me().deptId);
+const canEditEvent=e=>can('events')||(isDept()&&can('deptprog')&&(e.deptId===me().deptId||e.createdBy===me().id));
 function visitItems(){return (S.visits||[]).map(v=>({id:v.id,isVisit:true,deptId:v.deptId,title:'زيارة '+deptName(v.deptId)+(wideView()?' – '+cxName(v.complexId).replace('مجمع ',''):''),type:'زيارة',start:v.date,end:v.date,complexIds:[v.complexId]}))}
 function eventsOn(d,cf){return S.events.concat(visitItems()).filter(e=>e.start<=d&&e.end>=d&&evVisible(e)&&(!cf||!e.complexIds.length||e.complexIds.includes(cf)))}
 const evTargets=e=>!e.complexIds.length?'جميع المجمعات':e.complexIds.length<=2?e.complexIds.map(cxName).join('، '):e.complexIds.length+' مجمعات';
@@ -863,7 +872,7 @@ function go(v,arg){document.body.classList.remove('nav-open');R={v,arg:arg||{}};
 function toggleNav(on){document.body.classList.toggle('nav-open',on)}
 function navItems(){return isAdmin()
   ?[['today','الرئيسية',I.today],['requests','الطلبات',I.form],['plans','الخطط',I.plans],['oplan','الخطة التشغيلية',I.rep],['wisam','وسام',I.star],['kc','مسابقة الملك سلمان',I.trophy],['events','المواعيد',I.cal],['visits','الزيارات',I.visit],['complexes','الحسابات',I.cx],['meetings','الاجتماعات',I.meet],['evidence','الشواهد',I.files],['reports','التقارير',I.rep],['settings','الإعدادات',I.set]]
-  :isDept()?[['today','الرئيسية',I.today],['requests','الطلبات',I.form]].concat([['plans','الخطط',I.plans]],[['oplan','الخطة التشغيلية',I.rep]],can('wisam')?[['wisam','وسام',I.star]]:[],can('competition')?[['kc','مسابقة الملك سلمان',I.trophy]]:[],[['events',can('events')?'المواعيد':'مواعيد القسم',I.cal]],canVisit()?[['visits','الزيارات',I.visit]]:[],can('accounts')?[['complexes','الحسابات',I.cx]]:[],can('meetings')?[['meetings','الاجتماعات',I.meet]]:[],(can('reports')||can('plans'))?[['evidence','الشواهد',I.files]]:[],can('reports')?[['reports','التقارير',I.rep]]:[],can('settings')?[['settings','الإعدادات',I.set]]:[])
+  :isDept()?[['today','الرئيسية',I.today],['requests','الطلبات',I.form]].concat([['plans','الخطط',I.plans]],[['oplan','الخطة التشغيلية',I.rep]],can('wisam')?[['wisam','وسام',I.star]]:[],can('competition')?[['kc','مسابقة الملك سلمان',I.trophy]]:[],[['events',can('events')?'المواعيد':'مواعيد القسم',I.cal]],canVisit()?[['visits','الزيارات',I.visit]]:[],can('accounts')?[['complexes','الحسابات',I.cx]]:[],can('meetings')?[['meetings','الاجتماعات',I.meet]]:[],can('evidence')?[['evidence','الشواهد',I.files]]:[],can('reports')?[['reports','التقارير',I.rep]]:[],can('settings')?[['settings','الإعدادات',I.set]]:[])
   :[['home','الرئيسية',I.today],['requests','الطلبات',I.form],['myplan','خطتي',I.plans],['evidence','الشواهد',I.files],['wisam','وسام',I.star],['kc','مسابقة الملك سلمان',I.trophy],['visits','الزيارات',I.visit],['meetings','الاجتماعات',I.meet],['reports','التقرير',I.rep]].filter(([k])=>k==='home'||cxOn(k))}
 
 function demoBar(){return ''}
@@ -874,6 +883,7 @@ function render(){
   if(u.mustChange){$('#app').innerHTML=demoBar()+pwChangeView(u);pwLive('np',u.username);return}
   if(!R.v)R.v=wideView()?'today':'home';
   if(isCx()&&R.v!=='home'&&!cxOn(CXV[R.v]||R.v)){R={v:'home',arg:{}}}
+  if(isDept()&&R.v==='evidence'&&!can('evidence')){R={v:'today',arg:{}}}
   const items=navItems();
   const navBtns=items.map(([k,l,ic])=>`<button class="${R.v===k||(R.v==='plan'&&k===(wideView()?'plans':'myplan'))||(R.v==='meeting'&&k==='meetings')||((R.v==='req'||R.v==='reqnew')&&k==='requests')?'on':''}" onclick="go('${k}')">${ic}<span>${l}${k==='requests'&&reqInbox().length?` <em class="nbadge">${reqInbox().length}</em>`:''}</span></button>`).join('');
   $('#app').innerHTML=demoBar()+`
@@ -980,21 +990,28 @@ const fGd=new Intl.DateTimeFormat('ar-u-ca-gregory-nu-latn',{day:'numeric',month
 function hParts(d){const o={};fHn.formatToParts(pd(d)).forEach(x=>{if(['day','month','year'].includes(x.type))o[x.type]=parseInt(x.value,10)});return o}
 function hMonth(d){const h=hParts(d);let st=addDays(d,-(h.day-1));while(hParts(st).day!==1)st=addDays(st,hParts(st).day>15?1:-1);let en=st;while(hParts(addDays(en,1)).month===hParts(st).month)en=addDays(en,1);return{st,en}}
 function viewTabs(route,cur){return `<div class="tabs"><button class="${cur!=='cal'?'on':''}" onclick="go('${route}')">عرض اليوم</button><button class="${cur==='cal'?'on':''}" onclick="go('${route}',{view:'cal'})">التقويم الشهري</button></div>`}
+const fGm=new Intl.DateTimeFormat('ar-u-ca-gregory-nu-latn',{month:'long',year:'numeric'});
+const fHd=new Intl.DateTimeFormat('ar-SA-u-ca-islamic-umalqura-nu-latn',{day:'numeric',month:'short'});
 function calView(a,route,scope){
-  const sel=a.d||todayISO();const {st,en}=hMonth(sel);const t=todayISO();const admin=wideView();
+  const mode=a.view==='term'?'term':'greg';const t=todayISO();const admin=wideView();
+  const tList=isCx()?cxTerms(scope):S.terms;
+  const T=mode==='term'?(termById(a.tid)||termOf(a.d||t)||activeTerm()):null;
+  let sel=a.d||t;let st,en;
+  if(mode==='term'){if(!T)return '<div class="empty"><b>لا يوجد فصل دراسي</b></div>';if(sel<T.start||sel>T.end)sel=(t>=T.start&&t<=T.end)?t:T.start;st=iso(week0(T));en=T.end;const wd=(pd(en).getDay()+1)%7;en=addDays(en,6-wd)}
+  else{const x=pd(sel);st=iso(new Date(x.getFullYear(),x.getMonth(),1));en=iso(new Date(x.getFullYear(),x.getMonth()+1,0))}
   const cf=admin?(a.cx||''):scope;
   const pool=S.programs.filter(p=>p.end>=st&&p.start<=en&&(cf?p.complexId===cf:true)&&(admin?planOf(p.complexId,p.termId)?.status!=='draft':true));
   const onDay=d=>pool.filter(p=>p.start<=d&&p.end>=d);
   const evDay=d=>eventsOn(d,cf);let evCount=0;
-  const arg=x=>esc(JSON.stringify(Object.assign({view:'cal',cx:cf},x)));
-  let cells=['السبت','الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'].map(w=>`<div class="cal-wd">${w}</div>`).join('');
-  const lead=(pd(st).getDay()+1)%7;
+  const arg=x=>esc(JSON.stringify(Object.assign({view:mode==='term'?'term':'cal',cx:cf},T?{tid:T.id}:{},x)));
+  let cells=(mode==='term'?'<div class="cal-wd">الأسبوع</div>':'')+['السبت','الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'].map(w=>`<div class="cal-wd">${w}</div>`).join('');
+  const lead=mode==='term'?0:(pd(st).getDay()+1)%7;
   const multi=S.events.filter(e=>e.end>e.start&&e.end>=st&&e.start<=en&&evVisible(e)&&(!cf||!e.complexIds.length||e.complexIds.includes(cf))).map(e=>({e,start:e.start,end:e.end,title:e.title,cat:calCat({title:e.title,type:e.type,who:deptName(e.deptId)})}))
     .concat(!admin?pool.filter(p=>p.end>p.start).map(p=>({p,start:p.start,end:p.end,title:p.title,cat:'cx'})):[]).sort((x,y)=>x.start.localeCompare(y.start)||y.end.localeCompare(x.end));
   const inMulti=new Set(multi.map(m=>m.e||m.p));
   const dayBtn=d=>{const ps=onDay(d).filter(p=>!inMulti.has(p));const es=evDay(d).filter(e=>!inMulti.has(e));const nAll=onDay(d).length+evDay(d).length;evCount+=evDay(d).length;const wd=pd(d).getDay();const tot=ps.length+es.length;const shown=Math.max(0,3-es.length);
     return `<button class="cal-d ${d===t?'today':''} ${d===sel?'sel':''} ${wd===5?'we':''} ${multi.some(m=>m.cat==='hol'&&m.start<=d&&m.end>=d)?'in-hol':''}" onclick="go('${route}',${arg({d})});${admin?(canDeptProg()?`deptDay('${d}')`:''):`cxDay('${d}')`}" aria-label="${dayName(d)} ${hijri(d)}، ${nAll} برنامج وموعد">
-      <div class="cal-top"><span class="cal-h">${hParts(d).day}</span><span class="cal-g">${fGd.format(pd(d))}</span></div><i class="cal-sp"></i>
+      <div class="cal-top">${mode==='term'?`<span class="cal-h">${hParts(d).day}</span><span class="cal-g">${fGd.format(pd(d))}</span>`:`<span class="cal-h">${pd(d).getDate()}</span><span class="cal-g">${fHd.format(pd(d)).replace(' هـ','')}</span>`}</div><i class="cal-sp"></i>
       ${es.slice(0,3).map(e=>`<span class="cal-t evt">${esc(e.title)}</span>`).join('')}${ps.slice(0,shown).map(p=>`<span class="cal-t ${progState(p).c}">${esc(admin&&!cf?cxName(p.complexId).replace('مجمع ',''):p.title)}</span>`).join('')}${tot>3?`<span class="cal-more">و${tot-Math.min(3,es.length)-Math.min(shown,ps.length)} أخرى</span>`:''}
       ${nAll?`<span class="cal-n">${nAll}</span>`:''}</button>`};
   const nDays=Math.round((pd(en)-pd(st))/864e5)+1;const nWeeks=Math.ceil((lead+nDays)/7);
@@ -1004,19 +1021,20 @@ function calView(a,route,scope){
       const c0=Math.round((pd(a2)-pd(ws))/864e5),c1=Math.round((pd(z2)-pd(ws))/864e5);let L=lanes.findIndex(x=>x<c0);if(L<0){L=lanes.length;lanes.push(-1)}lanes[L]=c1;
       bars.push(`<span class="cal-bar-ev c-${m.cat} ${m.start<a2?'cont-s':''} ${m.end>z2?'cont-e':''}" style="--l:${L};right:calc(${c0}*100%/7 + 3px);width:calc(${c1-c0+1}*100%/7 - 6px)" onclick="go('${route}',${arg({d:a2})});${admin?(canDeptProg()?`deptDay('${a2}')`:''):`cxDay('${a2}')`}" title="${esc(m.title)}">${esc(m.title)}</span>`)});
     let row='';for(let i=0;i<7;i++){const d=addDays(ws,i);row+=(d<st||d>en)?'<div class="cal-d out"><i class="cal-sp"></i></div>':dayBtn(d)}
+    if(mode==='term'){const n=weekNo(T,ws);const ms=[...new Set([ws,we].map(x=>fHmon.format(pd(x))))].join(' / ');cells+=`<div class="cal-wl ${n?'':'brk'} ${t>=ws&&t<=we?'now':''}"><b>${n?n:'—'}</b><span>${n?'الأسبوع':'إجازة'}</span><small>${ms}</small></div>`}
     cells+=`<div class="cal-wk" style="--k:${lanes.length}">${row}${bars.join('')}</div>`}
   const dayPs=onDay(sel);const by={};dayPs.forEach(p=>(by[p.complexId]=by[p.complexId]||[]).push(p));
   const list=Object.keys(by).sort((x,y)=>cxName(x).localeCompare(cxName(y),'ar')).map(cid=>`<div class="cx">${admin?`<div class="cx-h">${cxLogo(cid,30)}<b>${esc(cxName(cid))}</b><span class="chip">${by[cid].length}</span></div>`:''}${by[cid].map(p=>progCard(p)).join('')}</div>`).join('');
   const term=termOf(sel);const selEv=evDay(sel);
-  return `<section class="panel"><div class="cal-bar">
+  return `<section class="panel">${mode==='term'?`<div class="cal-bar" style="justify-content:center"><div class="tabs" style="margin:0">${tList.map(x=>`<button class="${x.id===T.id?'on':''}" onclick="go('${route}',Object.assign(${arg({})},{tid:'${x.id}',d:''}))">${esc(x.name)}</button>`).join('')}</div></div><p class="small muted" style="text-align:center;margin:-4px 0 10px">${hijri(T.start)} – ${hijri(T.end)} · ${totalWeeks(T)} أسبوعًا</p>`:`<div class="cal-bar">
      <button class="btn sm" onclick="go('${route}',${arg({d:addDays(st,-1)})})">الشهر السابق</button>
-     <h3>${fHm.format(pd(st)).replace(' هـ','هـ')}</h3>
-     <button class="btn sm" onclick="go('${route}',${arg({d:addDays(en,1)})})">الشهر التالي</button></div>
+     <h3>${fGm.format(pd(st))}م</h3>
+     <button class="btn sm" onclick="go('${route}',${arg({d:addDays(en,1)})})">الشهر التالي</button></div>`}
     <div class="row" style="margin-bottom:12px;justify-content:space-between">
      ${admin?`<select aria-label="تصفية حسب المجمع" onchange="go('${route}',Object.assign(${arg({d:sel})},{cx:this.value}))" style="border:1px solid var(--line);background:var(--surface2);padding:7px 10px;min-height:38px;max-width:100%"><option value="">كل المجمعات</option>${S.complexes.map(c=>`<option value="${c.id}" ${c.id===cf?'selected':''}>${esc(c.name)}</option>`).join('')}</select>`:'<span></span>'}
      <span class="row"><span class="chip">${pool.length} برنامجاً</span><span class="chip gold">${evCount?S.events.filter(e=>e.end>=st&&e.start<=en&&evVisible(e)&&(!cf||!e.complexIds.length||e.complexIds.includes(cf))).length:0} موعد قسم</span><button class="btn sm" onclick="go('${route}',${arg({d:t})})">اليوم</button><button class="btn sm pri" onclick="calExport('${sel}','${cf||''}')">${I_DOWN}تصدير التقويم</button></span></div>
     ${admin?(canDeptProg()?'<p class="cal-hint">اضغط على أي يوم لإضافة برنامج للقسم فيه</p>':''):`<p class="cal-hint">اضغط على أي يوم لعرض برامجه${cxOn('myplan')?' أو إضافة برنامج فيه':''}</p>`}
-    <div style="overflow-x:auto"><div class="cal">${cells}</div></div>
+    <div style="overflow-x:auto"><div class="cal ${mode==='term'?'cal-t8':''}">${cells}</div></div>
     <div class="cal-legend"><span><i style="background:var(--primary)"></i>مجدول أو يُنفّذ</span><span><i style="background:var(--ok)"></i>منفّذ</span><span><i style="background:var(--warn)"></i>بانتظار الشاهد</span><span><i style="background:var(--bad)"></i>لم يُنفّذ</span><span><i style="background:var(--gold)"></i>موعد قسم</span></div></section>
   <section class="panel"><div class="panel-h"><h3>${dayName(sel)} ${hijri(sel)}</h3><span class="row" style="gap:8px"><span class="small muted">${greg(sel)}م${term?' – '+wkLabel(term,sel):''}</span>${!admin&&term&&term.planOpen&&cxOn('myplan')?`<button class="btn sm pri" onclick="cxAddProg('${sel}')">${I.plus}إضافة برنامج</button>`:''}${admin&&canDeptProg()?`<button class="btn sm pri" onclick="editEvent(null,'${sel}')">${I.plus}برنامج للقسم</button>`:''}</span></div>
    ${selEv.map(eventCard).join('')}${list||(selEv.length?'':'<div class="empty"><b>لا برامج في هذا اليوم</b>اختر يوماً آخر من التقويم</div>')}</section>`;
@@ -1137,8 +1155,8 @@ function openEvent(id){
 function editEvent(id,d0){
   const e=id?S.events.find(x=>x.id===id):{deptId:myDept(),title:'',type:'برنامج',start:d0||todayISO(),end:'',complexIds:[],desc:'',stage:'',kind:'',benef:'',goal:''};
   const req='<span style="color:var(--bad)"> *</span>';
-  modal(id?'تعديل الموعد':'إضافة موعد',`
-   ${can('events')?`<div class="field"><label for="ed">الجهة</label><select id="ed">${S.departments.map(d=>`<option value="${d.id}" ${d.id===e.deptId?'selected':''}>${esc(d.name)}</option>`).join('')}</select></div>`:`<p class="small muted" style="margin-top:0">الجهة: <b>${esc(deptName(e.deptId))}</b></p>`}
+  modal(id?'تعديل البرنامج':'إضافة برنامج للقسم',`
+   <div class="field"><label for="ed">القسم المختص بالبرنامج${req}</label><select id="ed"><option value="">اختر القسم</option>${S.departments.slice().sort((x,y)=>(x.sort??99)-(y.sort??99)).map(d=>`<option value="${d.id}" ${id&&d.id===e.deptId?'selected':''}>${esc(d.name)}</option>`).join('')}</select></div>
    <div class="field"><label for="et">العنوان${req}</label><input id="et" value="${esc(e.title)}"></div>
    <div class="grid2">
     ${selOther('ey','نوع البرنامج',CATS,e.type,req,'اكتب نوع البرنامج')}
@@ -1154,7 +1172,8 @@ function editEvent(id,d0){
    <div class="field"><label for="ex">الوصف</label><textarea id="ex">${esc(e.desc)}</textarea></div>
    <div class="field"><label for="eg">الأهداف</label><textarea id="eg">${esc(e.goal)}</textarea></div>`,
   [[id?'حفظ':'إضافة الموعد','pri',async()=>{
-    const v={deptId:can('events')?$('#ed').value:e.deptId,title:$('#et').value.trim(),type:selOtherVal('ey')||'برنامج',start:$('#es').value,end:$('#ee').value||$('#es').value,complexIds:[...document.querySelectorAll('#ec input:checked')].map(i=>i.value),desc:$('#ex').value.trim(),goal:$('#eg').value.trim(),stage:selOtherVal('est'),kind:$('#ek').value,benef:parseInt($('#eb').value,10)||''};
+    const v={deptId:$('#ed').value,title:$('#et').value.trim(),type:selOtherVal('ey')||'برنامج',start:$('#es').value,end:$('#ee').value||$('#es').value,complexIds:[...document.querySelectorAll('#ec input:checked')].map(i=>i.value),desc:$('#ex').value.trim(),goal:$('#eg').value.trim(),stage:selOtherVal('est'),kind:$('#ek').value,benef:parseInt($('#eb').value,10)||''};
+    if(!v.deptId){toast('اختر القسم المختص بالبرنامج');return false}
     if(!v.title||!v.start){toast('اكتب العنوان والتاريخ');return false}
     if(v.end<v.start){toast('تاريخ النهاية قبل البداية');return false}
     const row={dept_id:v.deptId,title:v.title,type:v.type,start_date:v.start,end_date:v.end,complex_ids:v.complexIds,descr:v.desc,goal:v.goal,stage:v.stage,kind:v.kind,benef:v.benef||null};
@@ -1180,19 +1199,37 @@ function progCard(p,showCx){
 }
 
 /* ---------- ADMIN: today ---------- */
+function vTabs(route,cur){const V=[['day','متابعة اليوم'],['week','متابعة الأسبوع'],['term','التقويم الدراسي'],['cal','التقويم الميلادي']];
+  return `<div class="tabs vtabs">${V.map(([k,l])=>`<button class="${cur===k?'on':''}" onclick="go('${route}'${k==='day'?'':`,{view:'${k}'}`})">${l}</button>`).join('')}</div>`}
+function weekView(a,route,scope){const admin=wideView();const cf=admin?(a.cx||''):scope;const t=todayISO();const d0=a.d||t;const ws=addDays(d0,-((pd(d0).getDay()+1)%7)),we=addDays(ws,6);
+  const term=termOf(ws)||termOf(we);const n=term?weekNo(term,termOf(ws)?ws:we):null;
+  const arg=x=>esc(JSON.stringify(Object.assign({view:'week',cx:cf},x)));
+  const days=Array.from({length:7},(_,i)=>addDays(ws,i));
+  const progsOn=d=>S.programs.filter(p=>p.start<=d&&p.end>=d&&(cf?p.complexId===cf:true)&&(admin?planOf(p.complexId,p.termId)?.status!=='draft':true));
+  const total=days.reduce((k,d)=>k+progsOn(d).length+eventsOn(d,cf).length,0);
+  return `<section class="panel"><div class="cal-bar"><button class="btn sm" onclick="go('${route}',${arg({d:addDays(ws,-7)})})">الأسبوع السابق</button>
+    <h3>${term?(n?'الأسبوع '+n:'أسبوع إجازة'):'خارج الفصل الدراسي'}<small class="wk-sub">${hijriS(ws)} – ${hijri(we)}</small></h3>
+    <button class="btn sm" onclick="go('${route}',${arg({d:addDays(ws,7)})})">الأسبوع التالي</button></div>
+   <div class="row" style="justify-content:space-between;margin-bottom:10px">${admin?`<select aria-label="تصفية حسب المجمع" onchange="go('${route}',Object.assign(${arg({d:ws})},{cx:this.value}))" style="border:1px solid var(--line);background:var(--surface2);padding:7px 10px;min-height:38px;max-width:100%"><option value="">كل المجمعات</option>${S.complexes.map(c=>`<option value="${c.id}" ${c.id===cf?'selected':''}>${esc(c.name)}</option>`).join('')}</select>`:'<span></span>'}
+    <span class="row"><span class="chip">${total} برنامج وموعد</span>${t<ws||t>we?`<button class="btn sm" onclick="go('${route}',{view:'week'})">هذا الأسبوع</button>`:''}</span></div>
+   ${days.map(d=>{const es=eventsOn(d,cf),ps=progsOn(d);const tm=termOf(d);
+     const add=!admin?(tm&&tm.planOpen&&cxOn('myplan')?`<button class="btn sm" onclick="cxAddProg('${d}')">${I.plus}إضافة</button>`:''):(canDeptProg()?`<button class="btn sm" onclick="editEvent(null,'${d}')">${I.plus}برنامج للقسم</button>`:'');
+     return `<div class="wk-day ${d===t?'today':''} ${pd(d).getDay()===5?'we':''}"><div class="wk-h"><span><b>${dayName(d)}</b> ${hijri(d)} <span class="small muted">· ${greg(d)}م</span></span><span class="row" style="gap:6px">${es.length+ps.length?`<span class="chip">${es.length+ps.length}</span>`:''}${add}</span></div>
+      ${es.map(eventCard).join('')}${ps.map(p=>progCard(p,admin&&!cf)).join('')}${!es.length&&!ps.length?'<div class="small muted" style="padding:2px 2px 4px">لا برامج</div>':''}</div>`}).join('')}
+  </section>`}
 function wideTabs(cur){return `<div class="tabs"><button class="${cur==='cal'?'on':''}" onclick="go('today')">التقويم</button><button class="${cur==='day'?'on':''}" onclick="go('today',{view:'day'})">متابعة اليوم</button></div>`}
 function wideActions(){const b=[];const pend=S.plans.filter(p=>p.status==='submitted').length;
   const lateN=S.programs.filter(p=>progState(p).k==='late').length;
   if(canDeptProg())b.push(`<button class="main" onclick="editEvent(null,todayISO())">${I.plus}<span><b>برنامج للقسم</b><small>أو اضغط على اليوم في التقويم</small></span></button>`);
   if(can('plans'))b.push(`<button onclick="go('plans')">${I.plans}<span><b>خطط المجمعات${pend?` <em class="nbadge">${pend}</em>`:''}</b><small>${pend?pend+' بانتظار اعتمادك':'مراجعة الخطط واعتمادها'}</small></span></button>`);
-  if(can('reports')||can('plans'))b.push(`<button onclick="go('evidence')">${I_UP}<span><b>الشواهد</b><small>${lateN?lateN+' برنامجًا بلا شاهد':'شواهد المجمعات وتصديرها'}</small></span></button>`);
+  if(can('evidence'))b.push(`<button onclick="go('evidence')">${I_UP}<span><b>الشواهد</b><small>${lateN?lateN+' برنامجًا بلا شاهد':'شواهد المجمعات وتصديرها'}</small></span></button>`);
   if(can('reports'))b.push(`<button onclick="go('reports')">${I.rep}<span><b>التقارير</b><small>تقارير المجمعات وتصديرها</small></span></button>`);
   else if(canVisit())b.push(`<button onclick="go('visits')">${I.visit}<span><b>الزيارات</b><small>الزيارات الإشرافية</small></span></button>`);
   return b.length?`<div class="qa">${b.join('')}</div>`:''}
 function vToday(a){
-  if(a.view!=='day'){const pend=can('plans')?S.plans.filter(p=>p.status==='submitted'):[];
+  if(a.view==='week'||a.view==='cal'||a.view==='term'){const pend=can('plans')?S.plans.filter(p=>p.status==='submitted'):[];
     const ban=pend.length?`<div class="banner warn"><div class="txt"><b>${pend.length===1?'خطة بانتظار اعتمادك':pend.length+' خطط بانتظار اعتمادك'}</b>${pend.slice(0,4).map(p=>esc(cxName(p.complexId))).join('، ')}${pend.length>4?'…':''}</div><button class="btn sm pri" onclick="go('plans')">مراجعة الخطط</button></div>`:'';
-    return wideTabs('cal')+wideActions()+ban+calView(a,'today')}
+    return vTabs('today',a.view)+wideActions()+ban+(a.view==='week'?weekView(a,'today'):calView(a,'today'))}
   const d=a.d||todayISO();
   const progs=S.programs.filter(p=>p.start<=d&&p.end>=d&&planOf(p.complexId,p.termId)?.status!=='draft');
   const by={};progs.forEach(p=>(by[p.complexId]=by[p.complexId]||[]).push(p));
@@ -1205,8 +1242,8 @@ function vToday(a){
   const progPanel=`<section class="panel"><div class="panel-h"><h3>برامج المجمعات في ${d===todayISO()?'هذا اليوم':dayName(d)}</h3><span class="small muted">حسب التواريخ في الخطط المرفوعة</span></div>
    ${blocks||`<div class="empty"><b>لا برامج مجدولة في هذا اليوم</b>انتقل إلى يوم آخر من الأزرار أعلاه</div>`}</section>`;
   const evPanel=eventsPanel(eventsOn(d),'مواعيد الأقسام في هذا اليوم');
-  if(!can('plans'))return wideTabs('day')+wideActions()+dayHero(d,true)+evPanel+progPanel;
-  return wideTabs('day')+wideActions()+dayHero(d,true)+`<div class="cols"><div>${evPanel}${progPanel}</div>
+  if(!can('plans'))return vTabs('today','day')+wideActions()+dayHero(d,true)+evPanel+progPanel;
+  return vTabs('today','day')+wideActions()+dayHero(d,true)+`<div class="cols"><div>${evPanel}${progPanel}</div>
    <aside>
     <section class="panel"><h3>تحتاج متابعتك</h3>
      ${pending.map(p=>`<div class="alert-item"><span>خطة ${esc(cxName(p.complexId))}</span><button class="btn sm pri" onclick="go('plan',{cid:'${p.complexId}',tid:'${p.termId}'})">مراجعة</button></div>`).join('')}
@@ -1831,8 +1868,9 @@ function vHome(a){a=a||{};
   let banner='';
   if(t&&cxOn('myplan')){if(st==='none'||st==='draft')banner=`<div class="banner pri"><div class="txt"><b>خطة ${esc(t.name)} لم تُرفع بعد</b>أضف البرامج ثم ارفعها لرئيس القسم.</div><button class="btn sm pri" onclick="go('myplan')">فتح الخطة</button></div>`;
    else if(st==='returned')banner=`<div class="banner bad"><div class="txt"><b>أُعيدت خطتك للتعديل</b>${esc(p.note)}</div><button class="btn sm pri" onclick="go('myplan')">تعديل الخطة</button></div>`;}
-  if(a.view!=='day')return cxTabs('cal')+cxActions()+banner+calView(a,'home',cid);
-  return cxTabs('day')+cxActions()+dayHero(d,false)+banner+`<div class="cols"><div>
+  if(a.view==='week')return vTabs('home','week')+cxActions()+banner+weekView(a,'home',cid);
+  if(a.view==='cal'||a.view==='term')return vTabs('home',a.view)+cxActions()+banner+calView(a,'home',cid);
+  return vTabs('home','day')+cxActions()+dayHero(d,false)+banner+`<div class="cols"><div>
    <section class="panel"><h3>برامج اليوم</h3>${evToday.map(eventCard).join('')}${today.map(x=>progCard(x)).join('')||(evToday.length?'':'<div class="empty">لا برامج اليوم</div>')}</section>
    <section class="panel"><h3>خلال الأيام السبعة القادمة</h3>${evSoon.map(eventCard).join('')}${soon.map(x=>progCard(x)).join('')||(evSoon.length?'':'<div class="empty">لا برامج قادمة هذا الأسبوع</div>')}</section>
    ${late.length?`<section class="panel"><h3>بانتظار رفع الشاهد (${late.length})</h3>${late.map(x=>progCard(x)).join('')}</section>`:''}
