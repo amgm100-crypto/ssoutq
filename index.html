@@ -723,6 +723,9 @@ td{border-bottom-color:var(--line)}
 .bell-i .bi{width:32px;height:32px;flex:none;display:grid;place-items:center;background:var(--surface2);color:var(--gold)}.bell-i .bi svg{width:18px;height:18px}
 .bell-i .bt{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}.bell-i .bt b{font-size:14px}.bell-i .bt span{font-size:13px;color:var(--muted);line-height:1.5}.bell-i .bt small{font-size:11.5px;color:var(--muted)}
 @media(max-width:560px){.bell-p{position:fixed;top:64px;left:10px;right:10px;width:auto}}
+.au-f{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) 1.4fr;gap:8px}.au-f select,.au-f input{border:1px solid var(--line);background:var(--surface2);padding:8px 10px;min-height:40px;width:100%;font:inherit;min-width:0}
+@media(max-width:900px){.au-f{grid-template-columns:1fr 1fr}.au-f input{grid-column:1/-1}}
+.au-t td{vertical-align:top}@media(max-width:700px){.au-t thead{display:none}.au-t,.au-t tbody,.au-t tr,.au-t td{display:block;width:100%}.au-t tr{border-bottom:1px solid var(--line);padding:10px 0;display:grid;grid-template-columns:auto 1fr;gap:4px 12px}.au-t td{border:0;padding:0}.au-t td:nth-child(3){text-align:left}.au-t td:last-child{grid-column:1/-1}.au-tm span,.au-tm small{display:inline!important;margin-inline-start:6px}}.au-t td b{display:block;font-size:14px}.au-t td small{display:block;font-size:12px;color:var(--muted)}.au-tm span{display:block;font-size:12.5px}.au-t .chip{margin-bottom:2px}.au-d{font-size:14px;line-height:1.6}
 </style>
 </head>
 <body>
@@ -914,7 +917,7 @@ let R={v:null,arg:{}};
 function go(v,arg){document.body.classList.remove('nav-open');R={v,arg:arg||{}};render();window.scrollTo(0,0)}
 function toggleNav(on){document.body.classList.toggle('nav-open',on)}
 function navItems(){return isAdmin()
-  ?[['today','الرئيسية',I.today],['requests','الطلبات',I.form],['plans','الخطط',I.plans],['oplan','الخطة التشغيلية',I.rep],['wisam','وسام',I.star],['kc','مسابقة الملك سلمان',I.trophy],['events','المواعيد',I.cal],['visits','الزيارات',I.visit],['complexes','الحسابات',I.cx],['meetings','الاجتماعات',I.meet],['evidence','الشواهد',I.files],['reports','التقارير',I.rep],['settings','الإعدادات',I.set]]
+  ?[['today','الرئيسية',I.today],['requests','الطلبات',I.form],['plans','الخطط',I.plans],['oplan','الخطة التشغيلية',I.rep],['wisam','وسام',I.star],['kc','مسابقة الملك سلمان',I.trophy],['events','المواعيد',I.cal],['visits','الزيارات',I.visit],['complexes','الحسابات',I.cx],['meetings','الاجتماعات',I.meet],['evidence','الشواهد',I.files],['reports','التقارير',I.rep],['audit','سجل العمليات',I_LOG],['settings','الإعدادات',I.set]]
   :isDept()?[['today','الرئيسية',I.today],['requests','الطلبات',I.form]].concat([['plans','الخطط',I.plans]],[['oplan','الخطة التشغيلية',I.rep]],can('wisam')?[['wisam','وسام',I.star]]:[],can('competition')?[['kc','مسابقة الملك سلمان',I.trophy]]:[],[['events',can('events')?'المواعيد':'مواعيد القسم',I.cal]],canVisit()?[['visits','الزيارات',I.visit]]:[],can('accounts')?[['complexes','الحسابات',I.cx]]:[],can('meetings')?[['meetings','الاجتماعات',I.meet]]:[],can('evidence')?[['evidence','الشواهد',I.files]]:[],can('reports')?[['reports','التقارير',I.rep]]:[],can('settings')?[['settings','الإعدادات',I.set]]:[])
   :[['home','الرئيسية',I.today],['requests','الطلبات',I.form],['myplan','خطتي',I.plans],['evidence','الشواهد',I.files],['wisam','وسام',I.star],['kc','مسابقة الملك سلمان',I.trophy],['visits','الزيارات',I.visit],['meetings','الاجتماعات',I.meet],['reports','التقرير',I.rep]].filter(([k])=>k==='home'||cxOn(k))}
 
@@ -927,6 +930,7 @@ function render(){
   if(!R.v)R.v=wideView()?'today':'home';
   if(isCx()&&R.v!=='home'&&!cxOn(CXV[R.v]||R.v)){R={v:'home',arg:{}}}
   if(isDept()&&R.v==='evidence'&&!can('evidence')){R={v:'today',arg:{}}}
+  if(R.v==='audit'&&!isAdmin()){R={v:isCx()?'home':'today',arg:{}}}
   const items=navItems();
   const navBtns=items.map(([k,l,ic])=>`<button class="${R.v===k||(R.v==='plan'&&k===(wideView()?'plans':'myplan'))||(R.v==='meeting'&&k==='meetings')||((R.v==='req'||R.v==='reqnew')&&k==='requests')?'on':''}" onclick="go('${k}')">${ic}<span>${l}${k==='requests'&&reqInbox().length?` <em class="nbadge">${reqInbox().length}</em>`:''}</span></button>`).join('');
   $('#app').innerHTML=demoBar()+`
@@ -940,7 +944,7 @@ function render(){
   <div class="layout"><nav class="nav" aria-label="صفحات المنصة"><div class="nav-h"><b>القائمة</b><button class="btn sm" onclick="toggleNav(false)" aria-label="إغلاق القائمة">×</button></div>${navBtns}</nav><div class="nav-ov" onclick="toggleNav(false)"></div><main id="main"></main></div>
   <footer class="app-foot">© ${new Date().getFullYear()} · الجمعية الخيرية لتحفيظ القرآن الكريم بعنيزة</footer>
 `;
-  const V={today:vToday,plans:vPlans,plan:vPlan,complexes:vComplexes,meetings:vMeetings,meeting:vMeeting,reports:vReports,settings:vSettings,events:vEvents,wisam:vWisam,visits:vVisits,evidence:vEvidence,kc:vKc,oplan:vOplan,requests:vRequests,reqnew:vReqNew,req:vReq,home:vHome,myplan:()=>vPlan({cid:u.complexId,tid:R.arg.tid||activeTerm()?.id})};
+  const V={today:vToday,plans:vPlans,plan:vPlan,complexes:vComplexes,meetings:vMeetings,meeting:vMeeting,reports:vReports,settings:vSettings,events:vEvents,wisam:vWisam,visits:vVisits,evidence:vEvidence,kc:vKc,oplan:vOplan,audit:vAudit,requests:vRequests,reqnew:vReqNew,req:vReq,home:vHome,myplan:()=>vPlan({cid:u.complexId,tid:R.arg.tid||activeTerm()?.id})};
   $('#main').innerHTML=(V[R.v]||vToday)(R.arg);
   hydrateEv($('#main'));
 }
@@ -1179,10 +1183,39 @@ ${sumT?`<section class="p2">${head}<h2>مواعيد الاجتماعات وال�
 <p class="foot">صدر من منصة إدارة المجمعات والحلق · ${hijri(todayISO())}</p>
 <script>document.fonts.ready.then(()=>setTimeout(()=>print(),400))<\/script></body></html>`);w.document.close()}
 function calMonths(a,b,k){const f=k==='h'?fHmon:fGmon;const out=[];for(let d=a;d<=b;d=addDays(d,1)){const m=f.format(pd(d));if(!out.includes(m))out.push(m)}return out.join(' / ')}
+/* ---------- سجل العمليات (لمدير النظام) ---------- */
+const I_LOG='<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M3 12a9 9 0 1 0 3-6.7"/><path d="M3 4v4h4"/><path d="M12 7v5l3 2"/></svg>';
+const AU_ENT={events:'برنامج أو موعد قسم',programs:'برنامج مجمع',plans:'خطة',evidence:'شاهد',meetings:'اجتماع',decisions:'مهمة اجتماع',visits:'زيارة',terms:'فصل دراسي',profiles:'حساب',requests:'طلب إلكتروني',settings:'الإعدادات',departments:'قسم',complexes:'مجمع',wisam:'وسام'};
+const AU_ACT={insert:['إضافة','ok'],update:['تعديل','warn'],delete:['حذف','bad']};
+const AU_COL={title:'العنوان',name:'الاسم',status:'الحالة',start_date:'تاريخ البداية',end_date:'تاريخ النهاية',date:'التاريخ',type:'النوع',category:'النوع',stage:'المرحلة',kind:'فردي/جماعي',descr:'الوصف',goal:'الأهداف',benef:'المستفيدون',dept_id:'القسم',complex_ids:'المجمعات المستهدفة',complex_id:'المجمع',note:'الملاحظة',perms:'الصلاحيات',must_change:'إلزام تغيير كلمة المرور',username:'اسم المستخدم',plan_open:'رفع الخطة',ev_open:'رفع الشواهد',upcoming:'حالة الفصل',active:'الفصل الحالي',breaks:'الإجازات',doc:'محتوى الطلب',text:'نص المهمة',due:'موعد المهمة',owner:'المسؤول',reply:'رد المجمع',notes:'الملاحظات',visitor:'الزائر',purpose:'الهدف',minutes:'المحضر',agenda:'جدول الأعمال',attendees:'الحضور',caption:'الوصف',sub:'نوع الحساب',logo:'الشعار',phone:'الجوال'};
+const AU_ST={approved:'معتمدة',submitted:'مرفوعة للاعتماد',returned:'معادة للتعديل',draft:'مسودة',open:'جارٍ',rejected:'مرفوض',done:'منجز',planned:'مجدول',missed:'لم يُنفذ'};
+const auTitle=t=>String(t||'').replace(/\b(approved|submitted|returned|draft|open|rejected|done|planned|missed)\b/g,m=>AU_ST[m]);
+let AUDIT=null,AU_F={days:'7',who:'',ent:'',act:'',q:''};
+async function loadAudit(){const since=AU_F.days==='all'?null:new Date(Date.now()-AU_F.days*864e5).toISOString();
+  let qq=sb.from('audit_log').select('*').order('at',{ascending:false}).limit(1000);if(since)qq=qq.gte('at',since);
+  try{AUDIT=await q(qq)||[]}catch(e){AUDIT=[];toast(errMsg(e))}if(R.v==='audit')$('#main').innerHTML=vAudit()}
+function auRows(){const qs=AU_F.q.trim();return (AUDIT||[]).filter(r=>(!AU_F.who||r.actor_user===AU_F.who)&&(!AU_F.ent||r.entity===AU_F.ent)&&(!AU_F.act||r.action===AU_F.act)&&(!qs||(r.title||'').includes(qs)||(r.actor_name||'').includes(qs)))}
+const auTime=t=>{const d=new Date(t);return {h:hijri(iso(d)),g:d.toLocaleString('ar-SA-u-nu-latn-ca-gregory',{timeZone:'Asia/Riyadh',day:'numeric',month:'short',year:'numeric'}),t:d.toLocaleTimeString('ar-SA-u-nu-latn',{timeZone:'Asia/Riyadh',hour:'2-digit',minute:'2-digit'})}};
+function vAudit(){if(AUDIT===null){setTimeout(loadAudit,0);return `<div class="page-h"><div><h2>سجل العمليات</h2><p>من أضاف أو عدّل أو حذف، ومتى</p></div></div><div class="empty">جارٍ التحميل…</div>`}
+  const rows=auRows();const who=[...new Map((AUDIT||[]).map(r=>[r.actor_user,r.actor_name||r.actor_user])).entries()].filter(x=>x[0]);
+  const sel=(id,opts,v,lab)=>`<select aria-label="${lab}" onchange="AU_F.${id}=this.value;${id==='days'?'loadAudit()':`$('#main').innerHTML=vAudit()`}">${opts.map(([k,l])=>`<option value="${k}" ${k===v?'selected':''}>${esc(l)}</option>`).join('')}</select>`;
+  return `<div class="page-h"><div><h2>سجل العمليات</h2><p>كل إضافة أو تعديل أو حذف في المنصة، باسم الحساب ووقتها</p></div><div class="row"><button class="btn" onclick="loadAudit()">تحديث</button><button class="btn pri" onclick="auExport()">${I_DOWN}تصدير Excel</button></div></div>
+  <section class="panel"><div class="au-f">
+   ${sel('days',[['1','آخر 24 ساعة'],['7','آخر 7 أيام'],['30','آخر 30 يومًا'],['90','آخر 3 أشهر'],['all','كل السجل']],AU_F.days,'الفترة')}
+   ${sel('who',[['','كل الحسابات']].concat(who.map(([u,n])=>[u,n+' ('+u+')'])),AU_F.who,'الحساب')}
+   ${sel('ent',[['','كل الأقسام']].concat(Object.entries(AU_ENT)),AU_F.ent,'نوع البيانات')}
+   ${sel('act',[['','كل العمليات'],['insert','إضافة'],['update','تعديل'],['delete','حذف']],AU_F.act,'نوع العملية')}
+   <input type="search" placeholder="بحث في التفاصيل أو الاسم" value="${esc(AU_F.q)}" oninput="AU_F.q=this.value;clearTimeout(window._auT);window._auT=setTimeout(()=>{const p=this.selectionStart;$('#main').innerHTML=vAudit();const i=document.querySelector('.au-f input');i.focus();i.setSelectionRange(p,p)},300)">
+  </div><p class="small muted" style="margin:6px 0 10px">${rows.length} عملية${AUDIT.length>=1000?' (آخر 1000)':''}</p>
+  ${rows.length?`<div class="tbl-wrap"><table class="au-t"><thead><tr><th>التاريخ والوقت</th><th>الحساب</th><th>العملية</th><th>التفاصيل</th></tr></thead><tbody>${rows.slice(0,400).map(r=>{const tm=auTime(r.at);const a=AU_ACT[r.action]||[r.action,''];
+    return `<tr><td class="au-tm"><b>${tm.t}</b><span>${tm.h}</span><small>${tm.g}م</small></td><td><b>${esc(r.actor_name||'—')}</b><small dir="ltr">${esc(r.actor_user||'')}</small></td><td><span class="chip ${a[1]}">${a[0]}</span><small>${esc(AU_ENT[r.entity]||r.entity)}</small></td>
+     <td><div class="au-d">${esc(auTitle(r.title))}</div>${r.changes&&r.changes.length?`<small class="muted">التغيير في: ${r.changes.map(c=>esc(AU_COL[c]||c)).join('، ')}</small>`:''}</td></tr>`}).join('')}</tbody></table></div>${rows.length>400?'<p class="small muted">يُعرض أحدث 400؛ صدّر Excel لرؤية الكل أو ضيّق البحث.</p>':''}`:'<div class="empty"><b>لا عمليات</b>لا توجد عمليات تطابق الاختيار. السجل يبدأ من تاريخ تفعيله.</div>'}</section>`}
+async function auExport(){if(!window.XLSX)await loadScript(XLSX_SRC);const data=auRows().map(r=>{const tm=auTime(r.at);return {'التاريخ الهجري':tm.h,'التاريخ الميلادي':tm.g,'الوقت':tm.t,'الحساب':r.actor_name||'','اسم المستخدم':r.actor_user||'','العملية':(AU_ACT[r.action]||[r.action])[0],'نوع البيانات':AU_ENT[r.entity]||r.entity,'التفاصيل':auTitle(r.title),'الحقول المعدلة':(r.changes||[]).map(c=>AU_COL[c]||c).join('، ')}});
+  const ws=XLSX.utils.json_to_sheet(data);ws['!cols']=[18,16,10,28,14,10,18,60,30].map(w=>({wch:w}));const wb=XLSX.utils.book_new();wb.Workbook={Views:[{RTL:true}]};XLSX.utils.book_append_sheet(wb,ws,'سجل العمليات');XLSX.writeFile(wb,'سجل العمليات.xlsx')}
 function eventCard(e){
   return `<div class="prog evt" onclick="${e.isVisit?'openVisit':'openEvent'}('${e.id}')" role="button" tabindex="0"><span class="dot"></span><div class="prog-b">
     <div class="prog-t">${esc(e.title)}</div>
-    <div class="prog-m"><span>${esc(deptName(e.deptId))}</span><span>${range(e.start,e.end)}</span><span>${esc(e.type)}</span>${wideView()?`<span>${esc(evTargets(e))}</span>`:''}</div></div>
+    <div class="prog-m"><span>${esc(deptName(e.deptId))}</span><span>${range(e.start,e.end)}</span><span>${esc(e.type)}</span>${wideView()?`<span>${esc(evTargets(e))}</span>`:''}${isAdmin()&&e.createdBy?`<span>أضافه: ${esc((u=>u?(userName(u)||u.username):'')(S.users.find(x=>x.id===e.createdBy)))}</span>`:''}</div></div>
     <span class="chip gold">${e.isVisit?'زيارة':'موعد قسم'}</span></div>`;
 }
 function eventsPanel(list,title){return list.length?`<section class="panel"><div class="panel-h"><h3>${title}</h3><span class="chip gold">${list.length}</span></div>${list.map(eventCard).join('')}</section>`:''}
