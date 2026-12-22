@@ -277,6 +277,12 @@ tr.click:hover td{background:var(--surface2)}
 .cal-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-bottom:12px}
 .cal-bar h3{margin:0;font-size:20px;font-weight:700;min-width:150px;text-align:center}
 .cal{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));border-top:1px solid var(--line);border-inline-start:1px solid var(--line)}
+.cal-d.in-hol{background:#F8F1E7}.cal-d.in-hol:hover{background:#F1E6D6}
+.cal-wk{grid-column:1/-1;display:grid;grid-template-columns:repeat(7,minmax(0,1fr));position:relative}
+.cal-sp{display:block;height:calc(var(--k,0)*20px);flex:none}
+.cal-bar-ev{position:absolute;top:calc(31px + var(--l)*20px);height:18px;font-size:11px;font-weight:600;line-height:18px;padding:0 8px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;cursor:pointer;z-index:2;text-align:center}
+.cal-bar-ev.cont-s{border-top-right-radius:0;border-bottom-right-radius:0;margin-right:-3px}.cal-bar-ev.cont-e{margin-left:-3px}
+.cal-bar-ev.c-adm{background:#14141F;color:#fff}.cal-bar-ev.c-sup{background:#B2845D;color:#fff}.cal-bar-ev.c-fol{background:var(--surface);color:var(--ink);box-shadow:inset 0 1.5px 0 var(--ink),inset 0 -1.5px 0 var(--ink)}.cal-bar-ev.c-srv{background:#EADBCB;color:#14141F}.cal-bar-ev.c-exm{background:#7A5332;color:#fff}.cal-bar-ev.c-hol{background:#F1E4D2;color:#7A5332}.cal-bar-ev.c-gen{background:#E6E6EC;color:#14141F}.cal-bar-ev.c-cx{background:var(--primary-soft);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--gold)}
 .cal-wd{font-size:12px;font-weight:600;color:var(--muted);padding:6px;border-bottom:1px solid var(--line);border-inline-end:1px solid var(--line);background:var(--surface2);text-align:center}
 .cal-d{min-height:104px;border:0;border-bottom:1px solid var(--line);border-inline-end:1px solid var(--line);background:var(--surface);padding:6px;text-align:right;cursor:pointer;display:flex;flex-direction:column;gap:3px;font:inherit;color:inherit;min-width:0}
 .cal-d:hover{background:var(--surface2)}
@@ -293,7 +299,7 @@ tr.click:hover td{background:var(--surface2)}
 .cal-n{display:none;font-size:12px;font-weight:700;background:var(--gold);color:#14141F;align-self:flex-start;padding:0 7px;margin-top:auto}
 .cal-legend{display:flex;gap:12px;flex-wrap:wrap;font-size:12px;color:var(--muted);margin-top:10px}
 .cal-legend i{display:inline-block;width:10px;height:10px;margin-inline-end:4px;vertical-align:middle}
-@media (max-width:700px){.cal-d{min-height:64px;padding:4px 3px}.cal-t,.cal-more,.cal-g{display:none}.cal-n{display:inline-block}.cal-h{font-size:14px}.cal-bar h3{font-size:17px;min-width:0}}
+@media (max-width:700px){.cal-sp{height:calc(var(--k,0)*8px)}.cal-bar-ev{top:calc(27px + var(--l)*8px);height:6px;font-size:0;padding:0}.cal-d{min-height:64px;padding:4px 3px}.cal-t,.cal-more,.cal-g{display:none}.cal-n{display:inline-block}.cal-h{font-size:14px}.cal-bar h3{font-size:17px;min-width:0}}
 .prog.evt{background:var(--gold-soft);border-inline-start:4px solid var(--gold)}
 .prog.evt .dot{background:var(--gold)}
 .cal-t.evt{background:var(--gold-soft);border-color:var(--gold);font-weight:600}
@@ -857,7 +863,7 @@ function go(v,arg){document.body.classList.remove('nav-open');R={v,arg:arg||{}};
 function toggleNav(on){document.body.classList.toggle('nav-open',on)}
 function navItems(){return isAdmin()
   ?[['today','الرئيسية',I.today],['requests','الطلبات',I.form],['plans','الخطط',I.plans],['oplan','الخطة التشغيلية',I.rep],['wisam','وسام',I.star],['kc','مسابقة الملك سلمان',I.trophy],['events','المواعيد',I.cal],['visits','الزيارات',I.visit],['complexes','الحسابات',I.cx],['meetings','الاجتماعات',I.meet],['evidence','الشواهد',I.files],['reports','التقارير',I.rep],['settings','الإعدادات',I.set]]
-  :isDept()?[['today','الرئيسية',I.today],['requests','الطلبات',I.form]].concat(can('plans')?[['plans','الخطط',I.plans]]:[],[['oplan','الخطة التشغيلية',I.rep]],can('wisam')?[['wisam','وسام',I.star]]:[],can('competition')?[['kc','مسابقة الملك سلمان',I.trophy]]:[],[['events',can('events')?'المواعيد':'مواعيد القسم',I.cal]],canVisit()?[['visits','الزيارات',I.visit]]:[],can('accounts')?[['complexes','الحسابات',I.cx]]:[],can('meetings')?[['meetings','الاجتماعات',I.meet]]:[],(can('reports')||can('plans'))?[['evidence','الشواهد',I.files]]:[],can('reports')?[['reports','التقارير',I.rep]]:[],can('settings')?[['settings','الإعدادات',I.set]]:[])
+  :isDept()?[['today','الرئيسية',I.today],['requests','الطلبات',I.form]].concat([['plans','الخطط',I.plans]],[['oplan','الخطة التشغيلية',I.rep]],can('wisam')?[['wisam','وسام',I.star]]:[],can('competition')?[['kc','مسابقة الملك سلمان',I.trophy]]:[],[['events',can('events')?'المواعيد':'مواعيد القسم',I.cal]],canVisit()?[['visits','الزيارات',I.visit]]:[],can('accounts')?[['complexes','الحسابات',I.cx]]:[],can('meetings')?[['meetings','الاجتماعات',I.meet]]:[],(can('reports')||can('plans'))?[['evidence','الشواهد',I.files]]:[],can('reports')?[['reports','التقارير',I.rep]]:[],can('settings')?[['settings','الإعدادات',I.set]]:[])
   :[['home','الرئيسية',I.today],['requests','الطلبات',I.form],['myplan','خطتي',I.plans],['evidence','الشواهد',I.files],['wisam','وسام',I.star],['kc','مسابقة الملك سلمان',I.trophy],['visits','الزيارات',I.visit],['meetings','الاجتماعات',I.meet],['reports','التقرير',I.rep]].filter(([k])=>k==='home'||cxOn(k))}
 
 function demoBar(){return ''}
@@ -869,7 +875,7 @@ function render(){
   if(!R.v)R.v=wideView()?'today':'home';
   if(isCx()&&R.v!=='home'&&!cxOn(CXV[R.v]||R.v)){R={v:'home',arg:{}}}
   const items=navItems();
-  const navBtns=items.map(([k,l,ic])=>`<button class="${R.v===k||(R.v==='plan'&&k===(can('plans')?'plans':'myplan'))||(R.v==='meeting'&&k==='meetings')||((R.v==='req'||R.v==='reqnew')&&k==='requests')?'on':''}" onclick="go('${k}')">${ic}<span>${l}${k==='requests'&&reqInbox().length?` <em class="nbadge">${reqInbox().length}</em>`:''}</span></button>`).join('');
+  const navBtns=items.map(([k,l,ic])=>`<button class="${R.v===k||(R.v==='plan'&&k===(wideView()?'plans':'myplan'))||(R.v==='meeting'&&k==='meetings')||((R.v==='req'||R.v==='reqnew')&&k==='requests')?'on':''}" onclick="go('${k}')">${ic}<span>${l}${k==='requests'&&reqInbox().length?` <em class="nbadge">${reqInbox().length}</em>`:''}</span></button>`).join('');
   $('#app').innerHTML=demoBar()+`
   <header class="top"><div class="top-in"><button class="menu-btn" onclick="toggleNav()" aria-label="القائمة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7h16M4 12h16M4 17h16"/></svg><span>القائمة</span></button>${logoHTML('logo',40,'rev')}
     <div class="brand"><b>${esc(S.settings.org)}</b><span>منصة إدارة المجمعات والحلق</span></div>
@@ -982,15 +988,23 @@ function calView(a,route,scope){
   const evDay=d=>eventsOn(d,cf);let evCount=0;
   const arg=x=>esc(JSON.stringify(Object.assign({view:'cal',cx:cf},x)));
   let cells=['السبت','الأحد','الإثنين','الثلاثاء','الأربعاء','الخميس','الجمعة'].map(w=>`<div class="cal-wd">${w}</div>`).join('');
-  const lead=(pd(st).getDay()+1)%7;for(let i=0;i<lead;i++)cells+='<div class="cal-d out"></div>';
-  for(let d=st;d<=en;d=addDays(d,1)){
-    const ps=onDay(d);const es=evDay(d);evCount+=es.length;const wd=pd(d).getDay();const tot=ps.length+es.length;const shown=Math.max(0,3-es.length);
-    cells+=`<button class="cal-d ${d===t?'today':''} ${d===sel?'sel':''} ${wd===5?'we':''}" onclick="go('${route}',${arg({d})});${admin?(canDeptProg()?`deptDay('${d}')`:''):`cxDay('${d}')`}" aria-label="${dayName(d)} ${hijri(d)}، ${tot} برنامج وموعد">
-      <div class="cal-top"><span class="cal-h">${hParts(d).day}</span><span class="cal-g">${fGd.format(pd(d))}</span></div>
+  const lead=(pd(st).getDay()+1)%7;
+  const multi=S.events.filter(e=>e.end>e.start&&e.end>=st&&e.start<=en&&evVisible(e)&&(!cf||!e.complexIds.length||e.complexIds.includes(cf))).map(e=>({e,start:e.start,end:e.end,title:e.title,cat:calCat({title:e.title,type:e.type,who:deptName(e.deptId)})}))
+    .concat(!admin?pool.filter(p=>p.end>p.start).map(p=>({p,start:p.start,end:p.end,title:p.title,cat:'cx'})):[]).sort((x,y)=>x.start.localeCompare(y.start)||y.end.localeCompare(x.end));
+  const inMulti=new Set(multi.map(m=>m.e||m.p));
+  const dayBtn=d=>{const ps=onDay(d).filter(p=>!inMulti.has(p));const es=evDay(d).filter(e=>!inMulti.has(e));const nAll=onDay(d).length+evDay(d).length;evCount+=evDay(d).length;const wd=pd(d).getDay();const tot=ps.length+es.length;const shown=Math.max(0,3-es.length);
+    return `<button class="cal-d ${d===t?'today':''} ${d===sel?'sel':''} ${wd===5?'we':''} ${multi.some(m=>m.cat==='hol'&&m.start<=d&&m.end>=d)?'in-hol':''}" onclick="go('${route}',${arg({d})});${admin?(canDeptProg()?`deptDay('${d}')`:''):`cxDay('${d}')`}" aria-label="${dayName(d)} ${hijri(d)}، ${nAll} برنامج وموعد">
+      <div class="cal-top"><span class="cal-h">${hParts(d).day}</span><span class="cal-g">${fGd.format(pd(d))}</span></div><i class="cal-sp"></i>
       ${es.slice(0,3).map(e=>`<span class="cal-t evt">${esc(e.title)}</span>`).join('')}${ps.slice(0,shown).map(p=>`<span class="cal-t ${progState(p).c}">${esc(admin&&!cf?cxName(p.complexId).replace('مجمع ',''):p.title)}</span>`).join('')}${tot>3?`<span class="cal-more">و${tot-Math.min(3,es.length)-Math.min(shown,ps.length)} أخرى</span>`:''}
-      ${tot?`<span class="cal-n">${tot}</span>`:''}</button>`;
-  }
-  const tail=(7-((lead+(Math.round((pd(en)-pd(st))/864e5)+1))%7))%7;for(let i=0;i<tail;i++)cells+='<div class="cal-d out"></div>';
+      ${nAll?`<span class="cal-n">${nAll}</span>`:''}</button>`};
+  const nDays=Math.round((pd(en)-pd(st))/864e5)+1;const nWeeks=Math.ceil((lead+nDays)/7);
+  for(let w=0;w<nWeeks;w++){const ws=addDays(st,w*7-lead),we=addDays(ws,6);
+    const lanes=[];const bars=[];
+    multi.filter(m=>m.start<=we&&m.end>=ws).forEach(m=>{const a=m.start<ws?ws:m.start,z=m.end>we?we:m.end;const a2=a<st?st:a,z2=z>en?en:z;if(a2>z2)return;
+      const c0=Math.round((pd(a2)-pd(ws))/864e5),c1=Math.round((pd(z2)-pd(ws))/864e5);let L=lanes.findIndex(x=>x<c0);if(L<0){L=lanes.length;lanes.push(-1)}lanes[L]=c1;
+      bars.push(`<span class="cal-bar-ev c-${m.cat} ${m.start<a2?'cont-s':''} ${m.end>z2?'cont-e':''}" style="--l:${L};right:calc(${c0}*100%/7 + 3px);width:calc(${c1-c0+1}*100%/7 - 6px)" onclick="go('${route}',${arg({d:a2})});${admin?(canDeptProg()?`deptDay('${a2}')`:''):`cxDay('${a2}')`}" title="${esc(m.title)}">${esc(m.title)}</span>`)});
+    let row='';for(let i=0;i<7;i++){const d=addDays(ws,i);row+=(d<st||d>en)?'<div class="cal-d out"><i class="cal-sp"></i></div>':dayBtn(d)}
+    cells+=`<div class="cal-wk" style="--k:${lanes.length}">${row}${bars.join('')}</div>`}
   const dayPs=onDay(sel);const by={};dayPs.forEach(p=>(by[p.complexId]=by[p.complexId]||[]).push(p));
   const list=Object.keys(by).sort((x,y)=>cxName(x).localeCompare(cxName(y),'ar')).map(cid=>`<div class="cx">${admin?`<div class="cx-h">${cxLogo(cid,30)}<b>${esc(cxName(cid))}</b><span class="chip">${by[cid].length}</span></div>`:''}${by[cid].map(p=>progCard(p)).join('')}</div>`).join('');
   const term=termOf(sel);const selEv=evDay(sel);
@@ -1222,13 +1236,14 @@ function vPlans(a){
 function vPlan(a){
   const cid=a.cid,tid=a.tid||activeTerm()?.id;const term=S.terms.find(t=>t.id===tid);
   if(!term)return `<div class="empty"><b>لا يوجد فصل دراسي</b>يضيفه رئيس القسم من الإعدادات</div>`;
-  const admin=can('plans')&&!isCx();const p=planOf(cid,tid);const st=p?p.status:'none';
+  const admin=wideView();const ro=admin&&!can('plans');const p=planOf(cid,tid);const st=p?p.status:'none';
   const editable=!admin&&(!p||p.status==='draft'||p.status==='returned')&&term.planOpen;
   const progs=S.programs.filter(x=>x.complexId===cid&&x.termId===tid).sort((x,y)=>x.start.localeCompare(y.start));
   const s=planStats(cid,tid);const cw=termOf(todayISO())?.id===tid?weekNo(term,todayISO()):-1;
   const weeks={};progs.forEach(x=>{const w=weekNo(term,x.start);(weeks[w]=weeks[w]||[]).push(x)});
   let banner='';
-  if(admin){
+  if(ro){banner=`<div class="banner pri"><div class="txt"><b>${PLAN_ST[st][0]}</b>استعراض فقط. الاعتماد والإعادة لمن عنده صلاحية «الخطط».</div></div>`}
+  else if(admin){
     if(st==='submitted')banner=`<div class="banner warn"><div class="txt"><b>الخطة بانتظار اعتمادك</b>راجع البرامج ثم اعتمدها أو أعدها مع ملاحظة.</div><div class="row"><button class="btn sm pri" onclick="busy(true);planAct('${p.id}','approved').catch(e=>toast(errMsg(e))).finally(()=>busy(false))">اعتماد الخطة</button><button class="btn sm danger" onclick="planReturn('${p.id}')">إعادة للتعديل</button></div></div>`;
     else if(st==='approved')banner=`<div class="banner ok"><div class="txt"><b>الخطة معتمدة</b>يستطيع المجمع رفع الشواهد فقط.</div><button class="btn sm" onclick="planReturn('${p.id}')">فتح الخطة للتعديل</button></div>`;
     else if(st==='returned')banner=`<div class="banner bad"><div class="txt"><b>أُعيدت للمجمع</b>${esc(p.note)}</div></div>`;
